@@ -38,7 +38,7 @@ func bosPortBul() -> Int? {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     var pencere: NSWindow!
     var webView: WKWebView!
     var bekleyenYazi: NSTextField?
@@ -49,6 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var cikiyor = false
     var hataGosterildi = false
     var bekleyenDosyalar: [URL] = []
+    // Finder'dan gelen ve sayfaya bildirilen yollar; sayfa yalnız bunları yükletebilir.
+    var izinliYollar: Set<String> = []
     var indirmeHedefleri: [ObjectIdentifier: URL] = [:]
 
     let ekPath = ["/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", NSHomeDirectory() + "/.cargo/bin"]
@@ -180,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func pencereKur() {
         let cfg = WKWebViewConfiguration()
+        cfg.userContentController.add(self, name: "studio")
         webView = WKWebView(frame: .zero, configuration: cfg)
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -300,22 +303,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         dosyalariGonder()
     }
 
+    // Dosyalar hemen işlenmez: sayfaya "bekleyen" olarak eklenir, kullanıcı ayarları seçip
+    // Başlat'a basınca sayfa "baslat" mesajı yollar ve yükleme o zaman yapılır.
     func dosyalariGonder() {
         guard sayfaYuklendi, !bekleyenDosyalar.isEmpty else { return }
         let dosyalar = bekleyenDosyalar
         bekleyenDosyalar = []
-        webView.evaluateJavaScript("JSON.stringify(window.__studioAyar ? window.__studioAyar() : null)") { [weak self] sonuc, _ in
-            MainActor.assumeIsolated {
-                guard let self = self else { return }
-                var ayar: [String: Any] = [:]
-                if let s = sonuc as? String, let d = s.data(using: .utf8),
-                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { ayar = o }
-                for f in dosyalar { self.yukle(f, ayar: ayar) }
-            }
+        var liste: [[String: Any]] = []
+        for f in dosyalar {
+            let yol = f.standardizedFileURL.path
+            let boyut = (try? FileManager.default.attributesOfItem(atPath: yol)[.size] as? NSNumber)?.intValue ?? 0
+            izinliYollar.insert(yol)
+            liste.append(["yol": yol, "ad": f.lastPathComponent, "boyut": boyut])
         }
+        guard let veri = try? JSONSerialization.data(withJSONObject: liste),
+              let json = String(data: veri, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.__studioEkle && window.__studioEkle(\(json))", completionHandler: nil)
     }
 
-    func yukle(_ dosya: URL, ayar: [String: Any]) {
+    // MARK: WKScriptMessageHandler (sayfa -> uygulama)
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "studio", let o = message.body as? [String: Any],
+              (o["tur"] as? String) == "baslat",
+              let yol = o["yol"] as? String, let lid = (o["lid"] as? NSNumber)?.intValue else { return }
+        guard izinliYollar.contains(yol) else {
+            gunluk("izinsiz yol reddedildi: \(yol)")
+            jsHata(lid, "Bu dosyayı yeniden ekleyin.")
+            return
+        }
+        yukle(URL(fileURLWithPath: yol), ayar: (o["ayar"] as? [String: Any]) ?? [:], lid: lid)
+    }
+
+    func jsHata(_ lid: Int, _ mesaj: String) {
+        guard let veri = try? JSONSerialization.data(withJSONObject: [mesaj]),
+              let json = String(data: veri, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.__studioHata && window.__studioHata(\(lid), \(json)[0])", completionHandler: nil)
+    }
+
+    func yukle(_ dosya: URL, ayar: [String: Any], lid: Int) {
         var q = URLComponents()
         q.queryItems = [
             URLQueryItem(name: "motor", value: (ayar["motor"] as? String) ?? "studyo"),
@@ -346,15 +372,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self = self else { return }
-                    if kod == 201, let id = id {
-                        self.webView.evaluateJavaScript("window.__studioYenile && window.__studioYenile('\(id)')", completionHandler: nil)
+                    if kod == 201, let id = id, id.allSatisfy({ $0.isHexDigit }) {
+                        self.webView.evaluateJavaScript("window.__studioBasladi && window.__studioBasladi(\(lid), '\(id)')", completionHandler: nil)
                     } else {
-                        let a = NSAlert()
-                        a.alertStyle = .warning
-                        a.messageText = "“\(ad)” eklenemedi"
-                        a.informativeText = mesaj
-                        a.addButton(withTitle: "Tamam")
-                        a.beginSheetModal(for: self.pencere, completionHandler: nil)
+                        self.jsHata(lid, mesaj)
                     }
                 }
             }

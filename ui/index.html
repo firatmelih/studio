@@ -131,7 +131,9 @@ kbd{font:500 11px/1 var(--mono);padding:2px 5px 3px;border:1px solid var(--line-
 .steps li.done .sdot svg{width:11px;height:11px}
 .steps li:not(.done) .sdot svg{display:none}
 .proc-msg{margin-top:18px;color:var(--text-2);font-size:13px;min-height:20px}
-.proc-actions{display:flex;justify-content:flex-end;margin-top:20px}
+.proc-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:20px}
+.proc-actions .btn-primary{height:40px;padding:0 20px;font-size:14px}
+.proc-actions .kbd-start{color:var(--text-3);font-size:12px;margin-right:auto;display:inline-flex;gap:4px;align-items:center}
 
 .pprog{margin-top:22px}
 .pline{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -314,6 +316,7 @@ legend{padding:0;font-size:12px;font-weight:600;color:var(--text-2);margin-botto
 .qdot{width:18px;height:18px;display:grid;place-items:center}
 .qdot::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-3)}
 .qitem[data-s="yukleniyor"] .qdot::before,.qitem[data-s="isleniyor"] .qdot::before{border:0;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);animation:pulse 1.6s ease-in-out infinite}
+.qitem[data-s="hazir"] .qdot::before{border-color:var(--accent)}
 .qitem[data-s="bitti"] .qdot::before{border:0;background:var(--accent)}
 .qitem[data-s="hata"] .qdot::before{border:0;background:var(--danger)}
 .qitem[data-s="hata"] .qmeta{color:var(--danger)}
@@ -376,7 +379,7 @@ legend{padding:0;font-size:12px;font-weight:600;color:var(--text-2);margin-botto
         <h1 class="drop-title">Kaydı buraya bırakın</h1>
         <p class="drop-sub">Ses ya da video · WAV, MP3, M4A, FLAC, MP4, MOV</p>
         <button class="btn btn-primary" id="pickBtn" type="button">Dosya seç</button>
-        <p class="drop-hint">Birden çok dosya bırakırsanız sıraya alınır. Dosyalar bilgisayarınızdan çıkmaz; işlem tamamen yerelde yapılır.</p>
+        <p class="drop-hint">Dosya eklenince hemen işlenmez: ayarları seçip <b>Başlat</b>’a basarsınız. Birden çok dosya ekleyebilirsiniz. Dosyalar bilgisayarınızdan çıkmaz; işlem tamamen yerelde yapılır.</p>
         <div class="notice error" id="ffmpegMissing" hidden>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14h.01" stroke-linecap="round"/></svg>
           <div><b>ffmpeg bulunamadı</b><p>Ses işlemek için gerekli. Terminal'de <code>brew install ffmpeg</code> komutunu çalıştırıp arayüzü yeniden başlatın.</p></div>
@@ -405,7 +408,13 @@ legend{padding:0;font-size:12px;font-weight:600;color:var(--text-2);margin-botto
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01" stroke-linecap="round"/></svg>
           <div><b id="pNoteTitle"></b><p id="pNoteText"></p></div>
         </div>
-        <div class="proc-actions"><button class="btn" id="pCancel" type="button">İptal</button></div>
+        <div class="proc-actions">
+          <span class="kbd-start" id="pStartHint" hidden><kbd>⌘</kbd><kbd>↩</kbd> başlat</span>
+          <button class="btn" id="pCancel" type="button">İptal</button>
+          <button class="btn" id="pStartOne" type="button" hidden>Yalnız bunu başlat</button>
+          <button class="btn btn-primary" id="pStart" type="button" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg><span>Başlat</span></button>
+        </div>
       </div>
     </div>
 
@@ -613,7 +622,7 @@ legend{padding:0;font-size:12px;font-weight:600;color:var(--text-2);margin-botto
           </label>
         </div>
       </details>
-      <p class="side-note">Ayarlar sıraya yeni eklenen dosyalara uygulanır. Çıktılar <code>cikti/</code> klasörüne yazılır.</p>
+      <p class="side-note">Ayarlar, <b>Başlat</b>’a bastığınız anda bekleyen dosyalara uygulanır; başlamış işler değişmez. Çıktılar <code>cikti/</code> klasörüne yazılır.</p>
     </section>
 
     <section class="panel queue" id="queuePanel" aria-labelledby="qTitle" hidden>
@@ -768,7 +777,7 @@ function bindSettings() {
   const inp = $('#lufsInput');
   const syncPreset = () => { $$('input[name="lufsPreset"]').forEach(r => { r.checked = Number(r.value) === settings.lufs; }); };
   inp.value = settings.lufs; syncPreset();
-  const save = () => store.set('ayarlar', settings);
+  const save = () => { store.set('ayarlar', settings); refreshStaged(); };
   $$('input[name="guc"]').forEach(r => r.addEventListener('change', () => { settings.guc = r.value; save(); }));
   $$('input[name="bicim"]').forEach(r => r.addEventListener('change', () => { settings.bicim = r.value; save(); }));
   $$('input[name="nefes"]').forEach(r => r.addEventListener('change', () => { settings.nefes = r.value; nefesHint(); save(); }));
@@ -822,17 +831,46 @@ function addFiles(list) {
   for (const f of files) {
     const ext = extOf(f.name);
     if (!ACCEPT.has(ext)) { rejected.push(f.name); continue; }
-    const job = { lid: ++S.seq, file: f, name: f.name, size: f.size, video: VIDEO.has(ext), settings: snapshot(), state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+    const job = stagedJob({ file: f, name: f.name, size: f.size, video: VIDEO.has(ext) });
     S.jobs.push(job);
     if (!first) first = job;
   }
   if (rejected.length) toast(rejected.length === 1 ? `Desteklenmeyen dosya: ${rejected[0]}` : `${rejected.length} dosya desteklenmiyor (yalnız ses ve video).`, 'error');
+  afterStage(first, files.length - rejected.length);
+}
+// Eklenen dosya hemen işlenmez; "hazir" durumunda bekler, Başlat'a basılınca yüklenir.
+const stagedJob = o => Object.assign({ lid: ++S.seq, file: null, yol: null, settings: snapshot(), state: 'hazir', up: 0, sid: null, srv: null, err: null }, o);
+const isStaged = j => j.state === 'hazir';
+const stagedJobs = () => S.jobs.filter(isStaged);
+function afterStage(first, n) {
   if (first) {
     const cur = viewJob();
     if (!cur || !ACTIVE.has(cur.state)) S.view = first.lid;
-    if (files.length - rejected.length > 1) toast(`${files.length - rejected.length} dosya sıraya eklendi`);
+    toast(n > 1 ? `${n} dosya eklendi · ayarları seçip Başlat’a basın` : 'Ayarları seçip Başlat’a basın');
   }
+  render();
+  if (first && S.view === first.lid) { const b = $('#pStart'); if (b && !b.hidden) b.focus({ preventScroll: true }); }
+}
+// Ayar değişince bekleyen dosyaların özeti (motor, LUFS, aşamalar) canlı güncellenir.
+function refreshStaged() {
+  let any = false;
+  S.jobs.forEach(j => { if (isStaged(j)) { j.settings = snapshot(); any = true; } });
+  if (any) render();
+}
+function startJobs(list) {
+  if (S.status && !S.status.ffmpeg) { toast('ffmpeg kurulu değil; dosya işlenemez.', 'error'); return; }
+  if ($('#lufsInput').getAttribute('aria-invalid') === 'true') { toast('Hedef ses yüksekliğini düzeltin (−40 ile −5 arası).', 'error'); $('#lufsInput').focus(); return; }
+  list.forEach(j => { if (isStaged(j)) { j.settings = snapshot(); beginUpload(j); } });
   render(); pumpUploads();
+}
+// Yüklemeyi başlatır: sayfadan seçilen dosya XHR ile, Finder'dan açılan dosya uygulama üzerinden.
+function beginUpload(job) {
+  if (job.yol) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.studio;
+    if (!h) { job.state = 'hata'; job.err = { baslik: 'Dosya okunamadı', aciklama: 'Bu dosyayı pencereye sürükleyerek yeniden ekleyin.' }; return; }
+    job.state = 'yukleniyor'; job.native = true; job.up = 0; job.upStart = Date.now();
+    h.postMessage({ tur: 'baslat', lid: job.lid, yol: job.yol, ayar: job.settings });
+  } else job.state = 'bekliyor';
 }
 
 /* ---------------- yükleme (akışla, sırayla) */
@@ -906,8 +944,9 @@ const stageName = (k, job) => (stageList(job).concat([isKapi(job) ? STAGE_NEFES_
 
 /* ---------------- iptal / kaldırma */
 async function cancelJob(job) {
+  if (isStaged(job)) { removeJob(job); return; }
   if (job.state === 'bekliyor') { job.state = 'iptal'; onCancelled(job); render(); return; }
-  if (job.state === 'yukleniyor') { if (job.xhr) job.xhr.abort(); return; }
+  if (job.state === 'yukleniyor') { if (job.xhr) job.xhr.abort(); else { job.state = 'iptal'; onCancelled(job); } return; }
   if (job.sid && (job.state === 'sirada' || job.state === 'isleniyor')) {
     job.cancelling = true; render();
     try { await api('POST', `/api/isler/${job.sid}/iptal`); } catch (e) { job.cancelling = false; toast('İptal isteği gönderilemedi', 'error'); render(); }
@@ -926,7 +965,7 @@ function removeJob(job) {
   const i = S.jobs.indexOf(job);
   if (i >= 0) S.jobs.splice(i, 1);
   if (S.view === job.lid) {
-    const next = S.jobs.find(j => ACTIVE.has(j.state));
+    const next = S.jobs.find(j => ACTIVE.has(j.state) || isStaged(j));
     S.view = next ? next.lid : null;
   }
   if (P.key && job.sid === P.key) P.unload();
@@ -935,18 +974,18 @@ function removeJob(job) {
 function retryFast(job) {
   const st = Object.assign({}, job.settings, { motor: 'hizli' });
   st.nefes = st.nefes === 'sil' ? 'azalt' : (st.nefes || 'azalt');
-  const n = { lid: ++S.seq, file: job.file, name: job.name, size: job.size, video: job.video, settings: st, state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+  const n = { lid: ++S.seq, file: job.file, yol: job.yol, name: job.name, size: job.size, video: job.video, settings: st, state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
   const i = S.jobs.indexOf(job);
   S.jobs.splice(i >= 0 ? i : S.jobs.length, i >= 0 ? 1 : 0, n);
   if (job.sid) api('DELETE', `/api/isler/${job.sid}`).catch(() => {});
-  S.view = n.lid; render(); pumpUploads();
+  beginUpload(n); S.view = n.lid; render(); pumpUploads();
 }
 function retryJob(job) {
-  const n = { lid: ++S.seq, file: job.file, name: job.name, size: job.size, video: job.video, settings: Object.assign({}, job.settings), state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+  const n = { lid: ++S.seq, file: job.file, yol: job.yol, name: job.name, size: job.size, video: job.video, settings: Object.assign({}, job.settings), state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
   const i = S.jobs.indexOf(job);
   S.jobs.splice(i >= 0 ? i : S.jobs.length, i >= 0 ? 1 : 0, n);
   if (job.sid) api('DELETE', `/api/isler/${job.sid}`).catch(() => {});
-  S.view = n.lid; render(); pumpUploads();
+  beginUpload(n); S.view = n.lid; render(); pumpUploads();
 }
 
 /* ---------------- çizim: görünüm seçimi */
@@ -998,7 +1037,7 @@ function renderProcess(job) {
   const now = Date.now() / 1000 - S.skew;
   const stages = stagesFor(job);
   const stageIdx = job.state === 'isleniyor' ? stages.findIndex(s => s[0] === srv.asama) : -1;
-  const uploaded = !['bekliyor', 'yukleniyor'].includes(job.state);
+  const uploaded = !['hazir', 'bekliyor', 'yukleniyor'].includes(job.state);
 
   // segment çubuğu: 1 yükleme + aşamalar (nefes açıksa 5, değilse 4)
   const bar = $('#pBar');
@@ -1017,12 +1056,12 @@ function renderProcess(job) {
       if (stageIdx > k) cls = 'done';
       else if (stageIdx === k) cls = 'run';
     }
-    if (i === 0 && uploaded) el.innerHTML = '';
+    if (i === 0 && (uploaded || job.state !== 'yukleniyor' || job.native)) el.innerHTML = '';
     el.className = cls;
   });
 
   // adımlar
-  const rows = [['yukle', job.state === 'yukleniyor' ? 'Yükleniyor' : 'Yüklendi']].concat(stages);
+  const rows = [['yukle', job.state === 'yukleniyor' ? 'Yükleniyor' : uploaded ? 'Yüklendi' : 'Yükleme']].concat(stages);
   const ol = $('#pSteps');
   if (ol.children.length !== rows.length || ol.dataset.k !== rows.map(r => r[0]).join()) {
     ol.dataset.k = rows.map(r => r[0]).join();
@@ -1033,8 +1072,8 @@ function renderProcess(job) {
     let st = 'pending', time = '';
     if (i === 0) {
       if (uploaded) { st = 'done'; time = job.upEnd && job.upStart ? fdur((job.upEnd - job.upStart) / 1000) : ''; }
-      else if (job.state === 'yukleniyor') { st = 'active'; time = Math.round(job.up * 100) + ' %'; }
-      else { time = 'bekliyor'; }
+      else if (job.state === 'yukleniyor') { st = 'active'; time = job.native ? '' : Math.round(job.up * 100) + ' %'; }
+      else if (!isStaged(job)) { time = 'bekliyor'; }
     } else {
       const k = i - 1, zz = z[r[0]];
       if (stageIdx > k) { st = 'done'; if (zz && zz[1]) time = fdur(zz[1] - zz[0]); }
@@ -1048,8 +1087,12 @@ function renderProcess(job) {
 
   // mesaj
   let msg = '';
-  if (job.state === 'bekliyor') msg = 'Önceki dosyanın yüklenmesi bekleniyor.';
-  else if (job.state === 'yukleniyor') msg = `${fsize(job.size * job.up)} / ${fsize(job.size)} yüklendi`;
+  if (isStaged(job)) {
+    const other = stagedJobs().length - 1;
+    msg = 'Ayarları sağdaki panelden seçin, hazır olunca Başlat’a basın.' + (other > 0 ? ` Başlatılmayı bekleyen ${other} dosya daha var.` : '');
+  }
+  else if (job.state === 'bekliyor') msg = 'Önceki dosyanın yüklenmesi bekleniyor.';
+  else if (job.state === 'yukleniyor') msg = job.native ? 'Dosya aktarılıyor…' : `${fsize(job.size * job.up)} / ${fsize(job.size)} yüklendi`;
   else if (job.state === 'sirada') {
     const ahead = S.jobs.filter(j => j !== job && (j.state === 'isleniyor' || (j.state === 'sirada' && j.lid < job.lid))).length;
     msg = ahead ? `Sırada · önünde ${ahead} dosya var.` : 'Sırada · birazdan başlıyor.';
@@ -1129,7 +1172,12 @@ function renderProcess(job) {
 
   const cb = $('#pCancel');
   cb.disabled = !!job.cancelling;
-  cb.textContent = job.cancelling ? 'İptal ediliyor…' : (job.state === 'yukleniyor' || job.state === 'bekliyor' ? 'Yüklemeyi iptal et' : 'İptal');
+  cb.textContent = job.cancelling ? 'İptal ediliyor…' : isStaged(job) ? 'Kaldır' : (job.state === 'yukleniyor' || job.state === 'bekliyor' ? 'Yüklemeyi iptal et' : 'İptal');
+  const nSt = stagedJobs().length, staged = isStaged(job);
+  $('#pStart').hidden = !staged;
+  $('#pStart').querySelector('span').textContent = nSt > 1 ? `Tümünü başlat (${nSt})` : 'Başlat';
+  $('#pStartOne').hidden = !(staged && nSt > 1);
+  $('#pStartHint').hidden = !staged;
 }
 setInterval(() => { const j = viewJob(); if (j && shownView === 'process' && j.state === 'isleniyor') renderProcess(j); }, 250);
 
@@ -1253,6 +1301,7 @@ function setupError(job) {
 function queueMeta(j) {
   const srv = j.srv || {};
   switch (j.state) {
+    case 'hazir': return 'Başlatılmayı bekliyor';
     case 'bekliyor': return 'Yükleme bekliyor';
     case 'yukleniyor': return `Yükleniyor · ${Math.round(j.up * 100)} %`;
     case 'sirada': return 'Sırada';
@@ -1661,6 +1710,13 @@ function bindDrop() {
   fi.addEventListener('change', () => { addFiles(fi.files); fi.value = ''; });
 
   $('#pCancel').addEventListener('click', () => { const j = viewJob(); if (j) cancelJob(j); });
+  $('#pStart').addEventListener('click', () => startJobs(stagedJobs()));
+  $('#pStartOne').addEventListener('click', () => { const j = viewJob(); if (j) startJobs([j]); });
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey)) return;
+    const j = viewJob(); if (!j || !isStaged(j)) return;
+    e.preventDefault(); startJobs(stagedJobs());
+  });
   $('#rNew').addEventListener('click', () => { if (P.playing) P.pause(); S.view = null; render(); $('#pickBtn').focus(); });
   $('#eNew').addEventListener('click', () => { const j = viewJob(); if (j) removeJob(j); S.view = null; render(); $('#pickBtn').focus(); });
   $('#eRetry').addEventListener('click', () => { const j = viewJob(); if (j) retryJob(j); });
@@ -1678,7 +1734,7 @@ function bindDrop() {
     } else { S.view = job.lid; render(); }
   });
   window.addEventListener('beforeunload', e => {
-    if (S.jobs.some(j => ACTIVE.has(j.state))) { e.preventDefault(); e.returnValue = ''; }
+    if (S.jobs.some(j => ACTIVE.has(j.state) || isStaged(j))) { e.preventDefault(); e.returnValue = ''; }
   });
 }
 
@@ -1719,6 +1775,28 @@ const onTheme = () => { Wave.readColors(); if (shownView === 'result') Wave.draw
 if (mq.addEventListener) mq.addEventListener('change', onTheme); else if (mq.addListener) mq.addListener(onTheme);
 window.__studio = { S, P };
 window.__studioAyar = () => snapshot();
+// Uygulama (Finder'dan açma / Dock'a bırakma): dosyalar bekleyen olarak eklenir.
+window.__studioEkle = list => {
+  let first = null, n = 0;
+  for (const x of list || []) {
+    if (!ACCEPT.has(extOf(x.ad))) { toast(`Desteklenmeyen dosya: ${x.ad}`, 'error'); continue; }
+    const j = stagedJob({ yol: x.yol, name: x.ad, size: x.boyut || 0, video: VIDEO.has(extOf(x.ad)) });
+    S.jobs.push(j); n++; if (!first) first = j;
+  }
+  afterStage(first, n);
+};
+window.__studioBasladi = (lid, sid) => {
+  const j = S.jobs.find(x => x.lid === lid);
+  if (!j || j.gone) { api('DELETE', `/api/isler/${sid}`).catch(() => {}); return; }
+  j.sid = sid; j.state = 'sirada'; j.up = 1; j.upEnd = Date.now(); setServerOk(true);
+  render(); startPolling();
+};
+window.__studioHata = (lid, mesaj) => {
+  const j = S.jobs.find(x => x.lid === lid); if (!j || j.gone) return;
+  j.state = 'hata'; j.err = { baslik: 'Yükleme başarısız', aciklama: mesaj || 'Dosya sunucuya yüklenemedi.' };
+  if (j.lid !== S.view) toast(`Hata: ${j.name}`, 'error');
+  render();
+};
 window.__studioYenile = async (sid) => {
   await restoreJobs();
   const j = S.jobs.find(x => x.sid === sid);
