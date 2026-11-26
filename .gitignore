@@ -1,0 +1,16 @@
+# derleme / çalışma çıktıları
+Studio.app/
+.build_tmp/
+__pycache__/
+*.pyc
+cikti/
+deney/
+.DS_Store
+
+# ses / video örnekleri
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.mp4
+*.mov

@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"studio-ui","runtimeExecutable":"python3","runtimeArgs":["studio_ui.py","--no-open","--port","8765"],"port":8765}]}

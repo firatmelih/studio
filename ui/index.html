@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Stüdyo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141518'/%3E%3Crect x='7' y='13' width='3' height='6' rx='1.5' fill='%238b8d94'/%3E%3Crect x='12.5' y='8' width='3' height='16' rx='1.5' fill='%23f2a93b'/%3E%3Crect x='18' y='11' width='3' height='10' rx='1.5' fill='%23f2a93b'/%3E%3Crect x='23.5' y='14' width='3' height='4' rx='1.5' fill='%23f2a93b'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f1012; --surface:#16171a; --surface-2:#1c1d21; --surface-3:#25272c; --seg-on:#2c2e34;
+  --line:#2a2c31; --line-2:#383a41;
+  --text:#ececee; --text-2:#a6a8af; --text-3:#83868e;
+  --accent:#f2a93b; --accent-strong:#ffbe5c; --accent-ink:#1d1305; --accent-soft:rgba(242,169,59,.13);
+  --danger:#ff7a72; --danger-soft:rgba(255,122,114,.11);
+  --wave-a:#9a9ca3; --lane:#1a1b1f; --lane-line:#2b2d33;
+  --mark:rgba(242,169,59,.11); --mark-line:rgba(242,169,59,.55);
+  --fix:rgba(126,178,255,.16); --fix-line:rgba(126,178,255,.85);
+  --radius:12px; --radius-sm:8px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 1px 0 rgba(255,255,255,.025) inset;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f3f3f1; --surface:#ffffff; --surface-2:#f6f6f4; --surface-3:#ebebe8; --seg-on:#ffffff;
+    --line:#e2e2de; --line-2:#cfcfca;
+    --text:#16171a; --text-2:#52545b; --text-3:#696b72;
+    --accent:#a35c00; --accent-strong:#874c00; --accent-ink:#ffffff; --accent-soft:rgba(163,92,0,.09);
+    --danger:#c0322d; --danger-soft:rgba(192,50,45,.07);
+    --wave-a:#8a8c93; --lane:#f6f6f4; --lane-line:#e4e4e0;
+    --mark:rgba(163,92,0,.08); --mark-line:rgba(163,92,0,.5);
+    --fix:rgba(31,95,200,.10); --fix-line:rgba(31,95,200,.75);
+    --shadow:0 1px 2px rgba(20,20,10,.04);
+    color-scheme:light;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.num,.tab{font-variant-numeric:tabular-nums}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+kbd{font:500 11px/1 var(--mono);padding:2px 5px 3px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;color:var(--text-2);background:var(--surface-2)}
+
+/* ---------- top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-name{font-weight:650;font-size:15px;letter-spacing:-.01em}
+.brand-sub{color:var(--text-2);font-size:13px;padding-left:10px;border-left:1px solid var(--line-2);white-space:nowrap}
+.sys{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--text-2);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.pill.ok .dot{background:var(--accent)}
+.pill.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.pill.bad .dot{background:var(--danger)}
+
+/* ---------- layout */
+.layout{max-width:1240px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stage{min-height:560px;padding:28px;display:flex;flex-direction:column}
+.side{display:flex;flex-direction:column;gap:20px;position:sticky;top:20px}
+.view{flex:1;display:flex;flex-direction:column}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-sm);border:1px solid var(--line-2);background:var(--surface-2);font-weight:550;font-size:13.5px;cursor:pointer;text-decoration:none;color:var(--text);white-space:nowrap;transition:background-color .15s,border-color .15s}
+.btn:hover{background:var(--surface-3)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-primary{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn{width:28px;height:28px;display:inline-grid;place-items:center;border:0;background:transparent;border-radius:6px;color:var(--text-3);cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--surface-3);color:var(--text)}
+.icon-btn svg{width:14px;height:14px}
+
+/* ---------- empty / drop */
+.drop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;border:1.5px dashed var(--line-2);border-radius:var(--radius);padding:40px 24px;min-height:480px;transition:border-color .15s,background-color .15s}
+.drop.is-over{border-color:var(--accent);background:var(--accent-soft)}
+.art{width:320px;max-width:100%;height:auto;margin-bottom:10px}
+.art .n{fill:var(--wave-a);opacity:.55}
+.art .c{fill:var(--accent)}
+.drop-title{font-size:22px;font-weight:650;letter-spacing:-.015em}
+.drop-sub{color:var(--text-2)}
+.drop .btn{margin-top:8px;height:40px;padding:0 20px;font-size:14px}
+.drop-hint{color:var(--text-3);font-size:12.5px;max-width:380px}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2);margin-top:16px;text-align:left}
+.notice svg{width:18px;height:18px;flex:none;margin-top:1px}
+.notice b{display:block;font-weight:600;margin-bottom:2px}
+.notice p{color:var(--text-2);font-size:13px}
+.notice.error{border-color:color-mix(in srgb,var(--danger) 30%,var(--line));background:var(--danger-soft)}
+.notice.error svg{color:var(--danger)}
+.notice.warn{border-color:color-mix(in srgb,var(--accent) 30%,var(--line));background:var(--accent-soft)}
+.notice.warn svg{color:var(--accent)}
+.notice code{font:12px var(--mono);background:var(--surface-3);padding:1px 5px;border-radius:4px;color:var(--text)}
+
+/* ---------- process */
+.proc{max-width:600px;width:100%;margin:auto;padding:24px 0}
+.job-head{display:flex;align-items:center;gap:14px}
+.file-glyph{width:44px;height:44px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text-2);flex:none}
+.file-glyph svg{width:20px;height:20px}
+.job-title{min-width:0;flex:1}
+.job-name{font-size:17px;font-weight:620;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job-meta{color:var(--text-2);font-size:13px;margin-top:2px}
+.segbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:28px 0 8px}
+.segbar.n6{grid-template-columns:repeat(6,1fr)}
+.segbar i{position:relative;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.segbar i.done{background:var(--accent)}
+.segbar i .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);transition:width .2s}
+.segbar i.run::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:0;background:var(--accent);border-radius:2px;animation:slide 1.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.steps{list-style:none;margin:18px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.sdot{width:22px;height:22px;display:grid;place-items:center}
+.sdot::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line-2)}
+.steps .slabel{color:var(--text-3)}
+.steps .stime{color:var(--text-3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.steps li.active .slabel{color:var(--text);font-weight:600}
+.steps li.active .stime{color:var(--text-2)}
+.steps li.active .sdot::before{width:10px;height:10px;border:0;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+.steps li.done .slabel{color:var(--text-2)}
+.steps li.done .sdot::before{display:none}
+.steps li.done .sdot{background:var(--accent);border-radius:50%;width:18px;height:18px;margin:2px;color:var(--accent-ink)}
+.steps li.done .sdot svg{width:11px;height:11px}
+.steps li:not(.done) .sdot svg{display:none}
+.proc-msg{margin-top:18px;color:var(--text-2);font-size:13px;min-height:20px}
+.proc-actions{display:flex;justify-content:flex-end;margin-top:20px}
+
+.pprog{margin-top:22px}
+.pline{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.pline i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .6s linear}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.prow b{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.prow span{color:var(--text-2);font-size:13px}
+
+/* ---------- result */
+.res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.02em;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.eyebrow svg{width:13px;height:13px}
+.res-head .job-title{flex:1 1 260px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.player{margin-top:22px}
+.lanes{position:relative;border-radius:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.lanes:focus-visible{outline-offset:4px;border-radius:10px}
+.lanes canvas{display:block;width:100%}
+.lane-tag{position:absolute;left:8px;display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 9px 0 5px;border-radius:6px;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 82%,transparent);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer}
+.lane-tag kbd{padding:1px 4px 2px;font-size:10.5px}
+.lane-tag[aria-pressed="true"]{color:var(--text);border-color:var(--line-2)}
+.lane-tag[data-ab="b"][aria-pressed="true"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.lane-tag:hover{color:var(--text)}
+.hover-time{position:absolute;bottom:2px;transform:translateX(-50%);font:500 11px var(--mono);color:var(--text);background:var(--surface-3);padding:2px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.wave-state{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-2);font-size:13px;pointer-events:none}
+.skeleton{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+.skeleton div{flex:1;border-radius:8px;background:var(--lane);position:relative;overflow:hidden}
+.skeleton div:last-child{flex:0 0 18px;background:transparent}
+.skeleton div:not(:last-child)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--text) 5%,transparent),transparent);animation:sweep 1.6s ease-in-out infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.transport{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .1s}
+.play:active{transform:scale(.96)}
+.play svg{width:18px;height:18px}
+.play .i-pause{display:none}
+.play.is-playing .i-play{display:none}
+.play.is-playing .i-pause{display:block}
+.play:disabled{opacity:.4;cursor:default}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--text-2);min-width:118px}
+.time b{color:var(--text);font-weight:600}
+.ab{display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.ab button{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 8px;border:0;border-radius:7px;background:transparent;color:var(--text-2);font-weight:600;font-size:13px;cursor:pointer}
+.ab button[aria-checked="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ab button[data-ab="b"][aria-checked="true"]{color:var(--accent)}
+.ab button kbd{min-width:18px;text-align:center}
+.transport .ab{margin-left:auto}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.match{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.match small{color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums}
+.kbd-hint{color:var(--text-3);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.legend{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3)}
+.legend i{width:14px;height:10px;border-radius:2px;background:var(--mark);box-shadow:inset 0 -2px 0 var(--mark-line);flex:none}
+.legend.fix i{background:var(--fix);box-shadow:inset 0 2px 0 var(--fix-line)}
+.legends{display:flex;gap:6px 16px;flex-wrap:wrap}
+.kbd-hint span{display:inline-flex;align-items:center;gap:6px}
+
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;background:var(--surface)}
+.m-label{font-size:12px;color:var(--text-2);font-weight:550;display:flex;justify-content:space-between;gap:8px}
+.m-label span:last-child{color:var(--text-3);font-weight:500}
+.m-values{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.m-before{font-size:17px;color:var(--text-2)}
+.m-arrow{color:var(--text-3)}
+.m-after{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.m-unit{color:var(--text-3);font-size:12.5px}
+.meter{position:relative;height:30px;margin-top:10px}
+.meter .mtrack{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:var(--line)}
+.meter .span{position:absolute;top:11px;height:4px;background:var(--accent-soft);border-radius:2px}
+.meter .mk{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+.meter .mk.b{border:2px solid var(--wave-a);background:var(--surface)}
+.meter .mk.a{background:var(--accent);box-shadow:0 0 0 3px var(--surface)}
+.meter .tg{position:absolute;top:4px;width:2px;height:18px;margin-left:-1px;background:var(--text-2);border-radius:1px}
+.meter .sc{position:absolute;top:21px;font-size:10.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.meter .sc.r{right:0}
+.m-foot{margin-top:4px;font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.method-name{font-size:18px;font-weight:650;margin-top:6px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.tag.muted{background:var(--surface-3);color:var(--text-2)}
+.method-detail{color:var(--text-2);font-size:12.5px;margin-top:2px}
+.m-values .tag{align-self:center;margin-left:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:12px;font-size:12.5px}
+.kv dt{color:var(--text-3)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.sumgrid{margin-top:24px}
+.tech{margin-top:20px;border-top:1px solid var(--line)}
+.tech .metrics{margin-top:12px}
+.out-path{margin-top:18px;font-size:12.5px;color:var(--text-3);overflow-wrap:anywhere}
+.out-path code{font:12px var(--mono);color:var(--text-2)}
+
+/* ---------- error */
+.err{max-width:520px;margin:auto;text-align:center;padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.err-icon{width:52px;height:52px;border-radius:50%;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;margin-bottom:6px}
+.err-icon svg{width:24px;height:24px}
+.err h2{font-size:19px;font-weight:650;letter-spacing:-.01em}
+.err p{color:var(--text-2)}
+.err .file{font-size:12.5px;color:var(--text-3);overflow-wrap:anywhere}
+.err details{width:100%;text-align:left;margin-top:6px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
+.err summary{cursor:pointer;padding:9px 12px;font-size:12.5px;color:var(--text-2);list-style:none;display:flex;align-items:center;gap:6px}
+.err summary::-webkit-details-marker{display:none}
+.err summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.err details[open] summary::before{transform:rotate(45deg)}
+.err pre{margin:0;padding:0 12px 12px;font:11.5px/1.5 var(--mono);color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.err .actions{margin-top:10px;justify-content:center}
+
+/* ---------- settings */
+.settings{padding:18px 18px 16px}
+.panel-title{font-size:13px;font-weight:650;letter-spacing:.01em;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.panel-title .count{font-weight:500;color:var(--text-3);font-variant-numeric:tabular-nums}
+fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+legend{padding:0;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px}
+.seg{display:grid;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.seg-3{grid-template-columns:repeat(3,1fr)}
+.seg-4{grid-template-columns:repeat(4,1fr)}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg input,.chip input,.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg span{display:block;text-align:center;padding:7px 4px 8px;border-radius:7px;transition:background-color .15s}
+.seg b{display:block;font-weight:600;font-size:13px;color:var(--text-2)}
+.seg small{display:block;font-size:11px;line-height:1.3;color:var(--text-3);margin-top:1px}
+.seg-4 span{padding:7px 2px}
+.seg label:hover span{background:color-mix(in srgb,var(--seg-on) 50%,transparent)}
+.seg input:checked+span{background:var(--seg-on);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px var(--line)}
+.seg input:checked+span b{color:var(--text)}
+.seg input:checked+span small{color:var(--text-2)}
+.seg input:focus-visible+span,.chip input:focus-visible+span,.switch input:focus-visible~.track{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{position:relative;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line-2);font-size:12.5px;color:var(--text-2);transition:background-color .15s,border-color .15s}
+.chip span em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text-3)}
+.chip:hover span{border-color:var(--text-3)}
+.chip input:checked+span{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text)}
+.chip input:checked+span em{color:var(--accent)}
+.numrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--text-2)}
+.numrow input{width:84px;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface-2);text-align:right;font-variant-numeric:tabular-nums}
+.numrow input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:7px}
+.numrow input[aria-invalid="true"]{border-color:var(--danger)}
+.numrow .err-text{color:var(--danger);font-size:11.5px}
+.switch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;cursor:pointer;padding:2px 0}
+.switch b{display:block;font-weight:600;font-size:13px}
+.switch small{display:block;color:var(--text-3);font-size:11.5px;line-height:1.4;margin-top:1px}
+.track{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line-2);transition:background-color .15s;flex:none}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked~.track{background:var(--accent)}
+.switch input:checked~.track::after{transform:translateX(14px)}
+.switch.compact{display:inline-flex;gap:10px;font-size:13px;color:var(--text-2)}
+.switch.compact input:checked~span.lbl{color:var(--text)}
+.opts{display:grid;gap:6px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.opt span{display:block;padding:9px 12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);transition:background-color .15s,border-color .15s}
+.opt b{display:block;font-weight:600;font-size:13px;color:var(--text-2)}
+.opt small{display:block;font-size:11.5px;line-height:1.35;color:var(--text-3);margin-top:1px}
+.opt:hover span{border-color:var(--line-2)}
+.opt input:checked+span{background:var(--seg-on);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.opt input:checked+span b{color:var(--text)}
+.opt input:checked+span small{color:var(--text-2)}
+.opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+#dogalRows{margin:-6px 0 18px;padding:2px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+#dogalRows .switch{padding:8px 0}
+#dogalRows .switch+.switch{border-top:1px solid var(--line)}
+.more{border-top:1px solid var(--line);margin-top:16px}
+.more summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+.more[open] summary::after{transform:rotate(-135deg)}
+.more-body{padding-top:12px}
+.more-body fieldset{margin-bottom:14px}
+.hint{color:var(--text-3);font-size:11.5px;margin-top:6px}
+.side-note{color:var(--text-3);font-size:11.5px;margin-top:14px}
+
+/* ---------- queue */
+.queue{padding:16px 10px 10px}
+.queue .panel-title{padding:0 8px;margin-bottom:8px}
+.qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
+.qitem{display:flex;align-items:center;gap:4px;border-radius:8px}
+.qitem.is-view{background:var(--surface-2)}
+.qmain{flex:1;min-width:0;display:grid;grid-template-columns:18px 1fr;gap:2px 10px;align-items:center;text-align:left;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer}
+.qmain:hover{background:var(--surface-2)}
+.qname{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qmeta{grid-column:2;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qdot{width:18px;height:18px;display:grid;place-items:center}
+.qdot::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-3)}
+.qitem[data-s="yukleniyor"] .qdot::before,.qitem[data-s="isleniyor"] .qdot::before{border:0;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);animation:pulse 1.6s ease-in-out infinite}
+.qitem[data-s="bitti"] .qdot::before{border:0;background:var(--accent)}
+.qitem[data-s="hata"] .qdot::before{border:0;background:var(--danger)}
+.qitem[data-s="hata"] .qmeta{color:var(--danger)}
+.qbar{grid-column:2;height:2px;border-radius:1px;background:var(--line);overflow:hidden;margin-top:3px}
+.qbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+
+/* ---------- overlays */
+.drop-overlay{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.drop-overlay::before{content:"";position:absolute;inset:12px;border:2px dashed var(--accent);border-radius:16px}
+.drop-overlay div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 22px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+.toast{background:var(--text);color:var(--bg);padding:10px 14px;border-radius:9px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .2s ease-out}
+.toast.error{background:var(--danger);color:#fff}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+
+/* ---------- responsive */
+@media (max-width: 960px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side{position:static}
+  .stage{min-height:0}
+}
+@media (max-width: 600px){
+  .topbar{padding:0 16px}
+  .brand-sub{display:none}
+  .layout{padding:16px;gap:16px}
+  .stage{padding:18px}
+  .drop{min-height:360px;padding:28px 16px}
+  .drop-title{font-size:19px}
+  .res-head .actions{width:100%}
+  .res-head .actions .btn{flex:1}
+  .kbd-hint{display:none}
+  .transport .ab{margin-left:0;flex:1 1 100%}
+  .ab button{justify-content:center}
+  .pill .lbl-long{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .segbar i.run::after{width:100%;opacity:.45;transform:none}
+  .skeleton div::after{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--surface-3)"/><rect x="7" y="13" width="3" height="6" rx="1.5" fill="var(--wave-a)"/><rect x="12.5" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="11" width="3" height="10" rx="1.5" fill="var(--accent)"/><rect x="23.5" y="14" width="3" height="4" rx="1.5" fill="var(--accent)"/></svg>
+    <span class="brand-name">Stüdyo</span>
+    <span class="brand-sub">Konuşma kaydı iyileştirme</span>
+  </div>
+  <div class="sys" id="sys" aria-live="polite"></div>
+</header>
+
+<main class="layout">
+  <section class="panel stage" id="stage" aria-label="Çalışma alanı">
+
+    <!-- Boş durum -->
+    <div class="view" data-v="empty">
+      <div class="drop" id="drop">
+        <svg class="art" id="art" viewBox="0 0 320 64" aria-hidden="true"></svg>
+        <h1 class="drop-title">Kaydı buraya bırakın</h1>
+        <p class="drop-sub">Ses ya da video · WAV, MP3, M4A, FLAC, MP4, MOV</p>
+        <button class="btn btn-primary" id="pickBtn" type="button">Dosya seç</button>
+        <p class="drop-hint">Birden çok dosya bırakırsanız sıraya alınır. Dosyalar bilgisayarınızdan çıkmaz; işlem tamamen yerelde yapılır.</p>
+        <div class="notice error" id="ffmpegMissing" hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14h.01" stroke-linecap="round"/></svg>
+          <div><b>ffmpeg bulunamadı</b><p>Ses işlemek için gerekli. Terminal'de <code>brew install ffmpeg</code> komutunu çalıştırıp arayüzü yeniden başlatın.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yükleme / işleme -->
+    <div class="view" data-v="process" hidden>
+      <div class="proc">
+        <div class="job-head">
+          <div class="file-glyph" id="pGlyph"></div>
+          <div class="job-title">
+            <h2 class="job-name" id="pName" tabindex="-1"></h2>
+            <p class="job-meta" id="pMeta"></p>
+          </div>
+        </div>
+        <div class="segbar" id="pBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pprog" id="pProg" hidden>
+          <div class="pline" role="progressbar" aria-label="İşlem ilerlemesi" aria-valuemin="0" aria-valuemax="100" id="pLine"><i id="pFill"></i></div>
+          <div class="prow"><b id="pPct"></b><span id="pEta"></span></div>
+        </div>
+        <ol class="steps" id="pSteps"></ol>
+        <p class="proc-msg" id="pMsg"></p>
+        <div class="notice warn" id="pNote" hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01" stroke-linecap="round"/></svg>
+          <div><b id="pNoteTitle"></b><p id="pNoteText"></p></div>
+        </div>
+        <div class="proc-actions"><button class="btn" id="pCancel" type="button">İptal</button></div>
+      </div>
+    </div>
+
+    <!-- Sonuç -->
+    <div class="view" data-v="result" hidden>
+      <div class="res-head">
+        <div class="job-title">
+          <p class="eyebrow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>Tamamlandı</p>
+          <h2 class="job-name" id="rName" tabindex="-1"></h2>
+          <p class="job-meta" id="rMeta"></p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" id="rDownload" href="#" download>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" stroke-linecap="round" stroke-linejoin="round"/></svg>İndir</a>
+          <button class="btn" id="rReveal" type="button">Finder'da göster</button>
+          <button class="btn btn-ghost" id="rNew" type="button">Yeni dosya</button>
+        </div>
+      </div>
+      <div class="notice warn" id="rWarn" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3l8 14H2z" stroke-linejoin="round"/><path d="M10 8v4M10 14.5h.01" stroke-linecap="round"/></svg>
+        <div><b id="rWarnTitle">Yapay zekâ temizliği çalışmadı</b><p id="rWarnText">DeepFilterNet başlatılamadı; ffmpeg filtreleriyle temizlendi. Sonuç yine de kaydedildi.</p></div>
+      </div>
+
+      <div class="player" id="player">
+        <div class="lanes" id="lanes" tabindex="0" role="slider" aria-label="Oynatma konumu" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 saniye">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <button class="lane-tag" data-ab="a" type="button" aria-pressed="false" tabindex="-1"><kbd>A</kbd>Önce</button>
+          <button class="lane-tag" data-ab="b" type="button" aria-pressed="true" tabindex="-1"><kbd>B</kbd>Sonra</button>
+          <div class="skeleton" id="waveSkel"><div></div><div></div><div></div></div>
+          <div class="wave-state" id="waveState" hidden></div>
+          <div class="hover-time" id="hoverTime" hidden></div>
+        </div>
+        <div class="transport">
+          <button class="play" id="playBtn" type="button" aria-label="Oynat" disabled>
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
+          </button>
+          <div class="time" aria-live="off"><b id="tCur">0:00,0</b> / <span id="tDur">0:00,0</span></div>
+          <div class="ab" role="radiogroup" aria-label="Dinlenen sürüm">
+            <button type="button" role="radio" data-ab="a" aria-checked="false"><kbd>A</kbd>Önce</button>
+            <button type="button" role="radio" data-ab="b" aria-checked="true"><kbd>B</kbd>Sonra</button>
+          </div>
+        </div>
+        <div class="pfoot">
+          <div class="match">
+            <label class="switch compact"><input type="checkbox" id="matchToggle" role="switch" aria-describedby="matchInfo"><span class="track"></span><span class="lbl">Ses yüksekliğini eşitle</span></label>
+            <small id="matchInfo"></small>
+          </div>
+          <div class="legends">
+            <p class="legend" id="nefesLegend" hidden><i aria-hidden="true"></i>Kısılan ara sesler</p>
+            <p class="legend fix" id="onarimLegend" hidden><i aria-hidden="true"></i>Onarılan robotik an</p>
+          </div>
+          <p class="kbd-hint"><span><kbd>Boşluk</kbd> oynat</span><span><kbd>A</kbd><kbd>B</kbd> geçiş</span><span><kbd>←</kbd><kbd>→</kbd> 5 sn</span></p>
+        </div>
+      </div>
+
+      <div class="metrics sumgrid" id="sumGrid">
+        <div class="metric">
+          <div class="m-label"><span>Ses yüksekliği</span></div>
+          <div class="m-values"><span class="m-after" id="sL"></span><span class="m-unit">LUFS</span></div>
+          <div class="m-foot" id="sLf"></div>
+        </div>
+        <div class="metric">
+          <div class="m-label"><span>Kısılan ara ses</span></div>
+          <div class="m-values"><span class="m-after" id="sN"></span><span class="m-unit" id="sNu"></span></div>
+          <div class="m-foot" id="sNf"></div>
+        </div>
+        <div class="metric">
+          <div class="m-label"><span>Motor</span></div>
+          <div class="method-name" id="sMn"></div>
+          <div class="m-foot" id="sMf"></div>
+        </div>
+      </div>
+      <details class="more tech" id="tech">
+      <summary>Teknik ayrıntılar</summary>
+      <div class="metrics">
+        <div class="metric">
+          <div class="m-label"><span>Ses yüksekliği</span><span>entegre</span></div>
+          <div class="m-values"><span class="m-before" id="mLb"></span><span class="m-arrow" aria-hidden="true">→</span><span class="m-after" id="mLa"></span><span class="m-unit">LUFS</span></div>
+          <div class="meter" id="mLm"></div>
+          <div class="m-foot" id="mLf"></div>
+        </div>
+        <div class="metric">
+          <div class="m-label"><span>Tepe seviyesi</span><span>true peak</span></div>
+          <div class="m-values"><span class="m-before" id="mPb"></span><span class="m-arrow" aria-hidden="true">→</span><span class="m-after" id="mPa"></span><span class="m-unit">dBTP</span></div>
+          <div class="meter" id="mPm"></div>
+          <div class="m-foot" id="mPf"></div>
+        </div>
+        <div class="metric">
+          <div class="m-label"><span>Gürültü temizleme</span><span></span></div>
+          <div class="method-name" id="mMn"></div>
+          <div class="method-detail" id="mMd"></div>
+          <dl class="kv" id="mKv"></dl>
+        </div>
+        <div class="metric" id="mNefes" hidden>
+          <div class="m-label"><span>Nefes ve ağız sesleri</span><span id="mNmod"></span></div>
+          <div class="m-values"><span class="m-after" id="mNc"></span><span class="m-unit" id="mNu"></span><span id="mNtag"></span></div>
+          <div class="method-detail" id="mNd"></div>
+          <dl class="kv" id="mNkv"></dl>
+        </div>
+      </div>
+      </details>
+      <p class="out-path">Kaydedildi: <code id="rPath"></code></p>
+    </div>
+
+    <!-- Hata -->
+    <div class="view" data-v="error" hidden>
+      <div class="err">
+        <div class="err-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01" stroke-linecap="round"/></svg></div>
+        <h2 id="eTitle" tabindex="-1"></h2>
+        <p id="eDesc"></p>
+        <p class="file" id="eFile"></p>
+        <details id="eDetails"><summary>Teknik ayrıntılar</summary><pre id="eDetailText"></pre></details>
+        <div class="actions">
+          <button class="btn btn-primary" id="eFast" type="button" hidden>Hızlı motorla dene</button>
+          <button class="btn btn-primary" id="eRetry" type="button">Yeniden dene</button>
+          <button class="btn" id="eNew" type="button">Başka dosya</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel settings" aria-labelledby="setTitle">
+      <h2 class="panel-title" id="setTitle">Ayarlar</h2>
+      <fieldset>
+        <legend>Motor</legend>
+        <div class="opts" role="radiogroup" aria-label="Motor">
+          <label class="opt"><input type="radio" name="motor" value="dogal" aria-describedby="motorHint"><span><b>Doğal</b><small>Kendi sesin, aralar temiz</small></span></label>
+          <label class="opt"><input type="radio" name="motor" value="studyo" aria-describedby="motorHint"><span><b>Stüdyo</b><small>Sesi yeniden kurar, tını değişebilir (10 dk kayıt ≈ 6 dk)</small></span></label>
+          <label class="opt"><input type="radio" name="motor" value="hizli" aria-describedby="motorHint"><span><b>Hızlı</b><small>Hafif temizlik</small></span></label>
+        </div>
+        <p class="hint" id="motorHint"></p>
+      </fieldset>
+      <div id="dogalRows">
+        <label class="switch" id="havaRow">
+          <span><b>Tizleri tamamla</b><small>Boğukluğu açar; sesin rengi korunur (10 dk kayıt ≈ 6 dk)</small></span>
+          <input type="checkbox" id="havaToggle" role="switch"><span class="track"></span>
+        </label>
+        <label class="switch" id="onarimRow">
+          <span><b>Robotikleşen yerleri onar</b><small>Kayıtta titreyen, metalik kısa anları bulur; yalnız oraları düzeltir</small></span>
+          <input type="checkbox" id="onarimToggle" role="switch"><span class="track"></span>
+        </label>
+      </div>
+      <fieldset id="gucSet">
+        <legend>Temizleme gücü</legend>
+        <div class="seg seg-3">
+          <label><input type="radio" name="guc" value="hafif"><span><b>Hafif</b><small>Doğal ton</small></span></label>
+          <label><input type="radio" name="guc" value="orta"><span><b>Orta</b><small>Çoğu kayıt</small></span></label>
+          <label><input type="radio" name="guc" value="guclu"><span><b>Güçlü</b><small>Yoğun gürültü</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset id="nefesSet">
+        <legend>Nefes ve ağız sesleri</legend>
+        <div class="seg seg-3">
+          <label><input type="radio" name="nefesS" value="sil" aria-describedby="nefesHintS"><span><b>Sil</b><small>Sessize iner</small></span></label>
+          <label><input type="radio" name="nefesS" value="azalt" aria-describedby="nefesHintS"><span><b>Azalt</b><small>Çok kısık</small></span></label>
+          <label><input type="radio" name="nefesS" value="kapali" aria-describedby="nefesHintS"><span><b>Kapalı</b><small>Dokunma</small></span></label>
+        </div>
+        <p class="hint" id="nefesHintS"></p>
+      </fieldset>
+      <fieldset id="nefesSetH">
+        <legend>Nefes ve ağız sesleri</legend>
+        <div class="seg seg-3">
+          <label><input type="radio" name="nefes" value="kapali" aria-describedby="nefesHint"><span><b>Kapalı</b><small>Dokunma</small></span></label>
+          <label><input type="radio" name="nefes" value="azalt" aria-describedby="nefesHint"><span><b>Azalt</b><small>Doğal</small></span></label>
+          <label><input type="radio" name="nefes" value="guclu" aria-describedby="nefesHint"><span><b>Güçlü</b><small>Belirgin</small></span></label>
+        </div>
+        <p class="hint" id="nefesHint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Hedef ses yüksekliği</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="lufsPreset" value="-16"><span>Podcast <em>−16</em></span></label>
+          <label class="chip"><input type="radio" name="lufsPreset" value="-14"><span>YouTube <em>−14</em></span></label>
+          <label class="chip"><input type="radio" name="lufsPreset" value="-23"><span>Yayın <em>−23</em></span></label>
+        </div>
+        <div class="numrow">
+          <label for="lufsInput">Elle</label>
+          <input id="lufsInput" type="number" step="0.5" min="-40" max="-5" inputmode="decimal" aria-describedby="lufsErr">
+          <span>LUFS</span>
+          <span class="err-text" id="lufsErr" aria-live="polite"></span>
+        </div>
+      </fieldset>
+      <label class="switch" id="aiRow">
+        <span><b>Yapay zekâ temizliği</b><small>DeepFilterNet3. Kapalıyken daha hızlı ffmpeg filtreleri kullanılır.</small></span>
+        <input type="checkbox" id="aiToggle" role="switch"><span class="track"></span>
+      </label>
+      <details class="more" id="more">
+        <summary>Çıktı ve kanallar</summary>
+        <div class="more-body">
+          <fieldset>
+            <legend>Ses çıktısı biçimi</legend>
+            <div class="seg seg-4">
+              <label><input type="radio" name="bicim" value="wav"><span><b>WAV</b></span></label>
+              <label><input type="radio" name="bicim" value="flac"><span><b>FLAC</b></span></label>
+              <label><input type="radio" name="bicim" value="mp3"><span><b>MP3</b></span></label>
+              <label><input type="radio" name="bicim" value="m4a"><span><b>M4A</b></span></label>
+            </div>
+            <p class="hint">Videolarda kaynak biçim korunur; yalnız ses değişir.</p>
+          </fieldset>
+          <label class="switch">
+            <span><b>Kanalları koru (stereo)</b><small id="stereoHint">Kapalıyken tek kanala indirilir; konuşma için önerilir.</small></span>
+            <input type="checkbox" id="stereoToggle" role="switch"><span class="track"></span>
+          </label>
+        </div>
+      </details>
+      <p class="side-note">Ayarlar sıraya yeni eklenen dosyalara uygulanır. Çıktılar <code>cikti/</code> klasörüne yazılır.</p>
+    </section>
+
+    <section class="panel queue" id="queuePanel" aria-labelledby="qTitle" hidden>
+      <h2 class="panel-title" id="qTitle"><span>Sıra</span><span class="count" id="qCount"></span></h2>
+      <ul class="qlist" id="qList"></ul>
+    </section>
+  </aside>
+</main>
+
+<div class="drop-overlay" id="dropOverlay" hidden><div>Bırakın, sıraya eklensin</div></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+<input type="file" id="fileInput" multiple hidden
+  accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.aac,.ogg,.opus,.wma,.aiff,.aif,.caf,.mp4,.mov,.m4v,.mkv,.webm,.avi">
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const ACCEPT = new Set(['.wav','.mp3','.m4a','.flac','.aac','.ogg','.opus','.wma','.aiff','.aif','.caf','.mp4','.mov','.m4v','.mkv','.webm','.avi']);
+const VIDEO = new Set(['.mp4','.mov','.m4v','.mkv','.webm','.avi']);
+const STAGES = [['coz', 'Çözülüyor'], ['temizle', 'Gürültü temizleniyor'], ['master', 'Mastering'], ['yaz', 'Yazılıyor']];
+const STAGE_NEFES = ['nefes', 'Nefes ve ağız sesleri'];
+const STAGES_S = [['coz', 'Çözülüyor'], ['temizle', 'Ses yeniden kuruluyor'], ['master', 'Ses yüksekliği ayarlanıyor'], ['yaz', 'Yazılıyor']];
+const STAGE_NEFES_S = ['nefes', 'Ara sesler ayıklanıyor'];
+const STAGES_D = [['coz', 'Çözülüyor'], ['temizle', 'Tizler tamamlanıyor'], ['master', 'Ses yüksekliği ayarlanıyor'], ['yaz', 'Yazılıyor']];
+const STAGES_D0 = [['coz', 'Çözülüyor'], ['temizle', 'Hazırlanıyor'], ['master', 'Ses yüksekliği ayarlanıyor'], ['yaz', 'Yazılıyor']];
+const motorOf = job => (job && job.settings && job.settings.motor) || 'studyo';
+const isStudio = job => motorOf(job) === 'studyo';
+const isDogal = job => motorOf(job) === 'dogal';
+const havaOf = job => isDogal(job) && job.settings.hava !== false;
+// Kapı tabanlı motorlar (stüdyo + doğal): nefes ayarı sil/azalt/kapalı, aşama adları ortak
+const isKapi = job => motorOf(job) !== 'hizli';
+// Sidon parça ilerlemesi (yüzde) üreten işler
+const isSidon = job => isStudio(job) || havaOf(job);
+const MOTOR_AD = { studyo: 'Stüdyo', dogal: 'Doğal', hizli: 'Hızlı' };
+const stageList = job => isStudio(job) ? STAGES_S : isDogal(job) ? (havaOf(job) ? STAGES_D : STAGES_D0) : STAGES;
+const stagesFor = job => {
+  const st = stageList(job), nf = isKapi(job) ? STAGE_NEFES_S : STAGE_NEFES;
+  return (job && job.settings && job.settings.nefes && job.settings.nefes !== 'kapali') ? [st[0], st[1], nf, st[2], st[3]] : st;
+};
+const GUC = { hafif: 'Hafif', orta: 'Orta', guclu: 'Güçlü' };
+const NEFES = { kapali: 'Kapalı', azalt: 'Azalt', guclu: 'Güçlü' };
+const NEFES_S = { sil: 'Sil', azalt: 'Azalt', kapali: 'Kapalı' };
+const nefesAd = (motorStudyo, k) => (motorStudyo ? NEFES_S : NEFES)[k] || k;
+const NEFES_HINT_S = {
+  sil: 'Konuşma dışındaki her şey sessize iner (−45 dB).',
+  azalt: 'Konuşma dışı sesler çok kısık duyulur (−25 dB).',
+  kapali: 'Aralardaki sesler olduğu gibi kalır.',
+};
+const MOTOR_HINT = { studyo: 'İlk kullanımda yaklaşık 2 GB model ve paket iner.', hizli: '' };
+const NEFES_HINT = {
+  kapali: 'Aralardaki sesler olduğu gibi kalır.',
+  azalt: 'Silinmez, ~12 dB kısılır; konuşma korunur.',
+  guclu: 'Silinmez, ~22 dB kısılır; oda tonu korunur.',
+};
+const ACTIVE = new Set(['bekliyor', 'yukleniyor', 'sirada', 'isleniyor']);
+const ICON_CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-4.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_AUDIO = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 9v2M6.5 6v8M10 3.5v13M13.5 6.5v7M17 8.5v3"/></svg>';
+const ICON_VIDEO = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="11" height="10" rx="2"/><path d="M13.5 8.5l4-2.5v8l-4-2.5"/></svg>';
+const ICON_X = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>';
+
+/* ---------------- yardımcılar */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('studio.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('studio.' + k, JSON.stringify(v)); } catch (e) { /* yok say */ } },
+};
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const extOf = n => { const i = n.lastIndexOf('.'); return i < 0 ? '' : n.slice(i).toLowerCase(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function num(v, d = 1, sign = false) {
+  if (v == null || !isFinite(v)) return '—';
+  let s = Math.abs(v).toFixed(d);
+  if (Number(s) === 0) return (0).toFixed(d).replace('.', ',');
+  s = s.replace('.', ',');
+  return (v < 0 ? '−' : (sign ? '+' : '')) + s;
+}
+function ftime(t) {
+  const ds = Math.floor(Math.max(0, t || 0) * 10 + 1e-6);
+  const m = Math.floor(ds / 600), s = (ds % 600) / 10;
+  return m + ':' + s.toFixed(1).padStart(4, '0').replace('.', ',');
+}
+function fdur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m ? m + ' dk ' + String(s).padStart(2, '0') + ' sn' : s + ' sn';
+}
+function fsize(b) {
+  if (b < 1024) return b + ' B';
+  const u = ['KB', 'MB', 'GB']; let i = -1;
+  do { b /= 1024; i++; } while (b >= 1024 && i < 2);
+  return b.toFixed(b < 10 ? 1 : 0).replace('.', ',') + ' ' + u[i];
+}
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function announce(msg) { const a = $('#announce'); a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 30); }
+async function api(method, url) {
+  const r = await fetch(url, { method, headers: { 'X-Studio': '1' } });
+  let data = null; try { data = await r.json(); } catch (e) { /* boş */ }
+  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { data });
+  return data;
+}
+
+/* ---------------- durum */
+const S = { jobs: [], view: null, status: null, seq: 0, serverOk: true, skew: 0 };
+const settings = Object.assign({ motor: 'studyo', guc: 'orta', lufs: -16, ai: true, stereo: false, bicim: 'wav', nefes: 'azalt', nefesS: 'sil', hava: true, onarim: true }, store.get('ayarlar', {}));
+if (!NEFES[settings.nefes]) settings.nefes = 'azalt';
+if (!NEFES_S[settings.nefesS]) settings.nefesS = 'sil';
+if (!MOTOR_AD[settings.motor]) settings.motor = 'studyo';
+settings.hava = settings.hava !== false;
+settings.onarim = settings.onarim !== false;
+// Sıraya giren işin ayarları: nefes alanı aktif motorun değeriyle çözülür (sunucu/uygulama bunu okur).
+const snapshot = () => Object.assign({}, settings, { nefes: settings.motor === 'hizli' ? settings.nefes : settings.nefesS });
+
+/* ---------------- ayarlar */
+function bindSettings() {
+  const setRadio = (name, v) => { const el = $(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+  setRadio('guc', settings.guc);
+  setRadio('nefes', settings.nefes);
+  setRadio('nefesS', settings.nefesS);
+  setRadio('motor', settings.motor);
+  setRadio('bicim', settings.bicim);
+  const nefesHint = () => { $('#nefesHint').textContent = NEFES_HINT[settings.nefes]; $('#nefesHintS').textContent = NEFES_HINT_S[settings.nefesS]; };
+  nefesHint();
+  const motorUi = () => {
+    const kp = settings.motor !== 'hizli';
+    ['#nefesSet'].forEach(q => { $(q).hidden = !kp; });
+    ['#gucSet', '#nefesSetH', '#aiRow'].forEach(q => { $(q).hidden = kp; });
+    $('#dogalRows').hidden = settings.motor !== 'dogal';
+    $('#stereoHint').textContent = kp ? `${MOTOR_AD[settings.motor]} motoru her zaman tek kanal (mono) üretir; seçerseniz uyarı gösterilir.` : 'Kapalıyken tek kanala indirilir; konuşma için önerilir.';
+    const note = $('#motorHint');
+    const sidon = settings.motor === 'studyo' || (settings.motor === 'dogal' && settings.hava);
+    note.textContent = sidon && !(S.status && S.status.studyo_model) ? MOTOR_HINT.studyo : '';
+    note.hidden = !note.textContent;
+    renderSys();
+  };
+  motorUi(); S.motorUi = motorUi;
+  $$('input[name="motor"]').forEach(r => r.addEventListener('change', () => { settings.motor = r.value; save(); motorUi(); }));
+  $$('input[name="nefesS"]').forEach(r => r.addEventListener('change', () => { settings.nefesS = r.value; nefesHint(); save(); }));
+  $('#aiToggle').checked = !!settings.ai;
+  $('#havaToggle').checked = !!settings.hava;
+  $('#havaToggle').addEventListener('change', e => { settings.hava = e.target.checked; save(); motorUi(); });
+  $('#onarimToggle').checked = !!settings.onarim;
+  $('#onarimToggle').addEventListener('change', e => { settings.onarim = e.target.checked; save(); });
+  $('#stereoToggle').checked = !!settings.stereo;
+  const inp = $('#lufsInput');
+  const syncPreset = () => { $$('input[name="lufsPreset"]').forEach(r => { r.checked = Number(r.value) === settings.lufs; }); };
+  inp.value = settings.lufs; syncPreset();
+  const save = () => store.set('ayarlar', settings);
+  $$('input[name="guc"]').forEach(r => r.addEventListener('change', () => { settings.guc = r.value; save(); }));
+  $$('input[name="bicim"]').forEach(r => r.addEventListener('change', () => { settings.bicim = r.value; save(); }));
+  $$('input[name="nefes"]').forEach(r => r.addEventListener('change', () => { settings.nefes = r.value; nefesHint(); save(); }));
+  $$('input[name="lufsPreset"]').forEach(r => r.addEventListener('change', () => {
+    settings.lufs = Number(r.value); inp.value = settings.lufs; setLufsError(''); save();
+  }));
+  inp.addEventListener('input', () => {
+    const v = Number(String(inp.value).replace(',', '.'));
+    if (inp.value === '' || !isFinite(v)) { setLufsError('Sayı girin'); return; }
+    if (v < -40 || v > -5) { setLufsError('−40 ile −5 arası'); return; }
+    setLufsError(''); settings.lufs = v; syncPreset(); save();
+  });
+  inp.addEventListener('blur', () => { inp.value = settings.lufs; setLufsError(''); });
+  $('#aiToggle').addEventListener('change', e => { settings.ai = e.target.checked; save(); });
+  $('#stereoToggle').addEventListener('change', e => { settings.stereo = e.target.checked; save(); });
+  if (store.get('gelismis', false)) $('#more').open = true;
+  $('#more').addEventListener('toggle', () => store.set('gelismis', $('#more').open));
+}
+function setLufsError(m) { $('#lufsErr').textContent = m; $('#lufsInput').setAttribute('aria-invalid', m ? 'true' : 'false'); }
+
+/* ---------------- sistem durumu */
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/durum', { cache: 'no-store' });
+    S.status = await r.json(); S.serverOk = true;
+  } catch (e) { S.serverOk = false; }
+  renderSys(); render(); if (S.motorUi) S.motorUi();
+}
+function renderSys() {
+  const st = S.status, el = $('#sys');
+  if (!S.serverOk) { el.innerHTML = '<span class="pill bad"><span class="dot"></span>Sunucu bağlantısı yok</span>'; return; }
+  if (!st) { el.innerHTML = ''; return; }
+  const ff = st.ffmpeg ? '<span class="pill ok"><span class="dot"></span>ffmpeg</span>' : '<span class="pill bad"><span class="dot"></span>ffmpeg yok</span>';
+  const dfn = settings.motor === 'dogal' && !settings.hava ? ''
+    : settings.motor !== 'hizli'
+    ? (st.studyo_model
+      ? '<span class="pill ok" title="Sidon modeli önbellekte"><span class="dot"></span>Sidon<span class="lbl-long">&nbsp;hazır</span></span>'
+      : '<span class="pill" title="İlk stüdyo işleminde yaklaşık 2 GB model ve paket iner"><span class="dot"></span>Model<span class="lbl-long">&nbsp;ilk işlemde inecek</span></span>')
+    : st.dfn_model
+    ? '<span class="pill ok" title="DeepFilterNet3 modeli önbellekte"><span class="dot"></span>DeepFilterNet3<span class="lbl-long">&nbsp;hazır</span></span>'
+    : '<span class="pill" title="İlk yapay zekâ temizliğinde model indirilecek"><span class="dot"></span>Model<span class="lbl-long">&nbsp;ilk işlemde inecek</span></span>';
+  const uvp = settings.motor !== 'hizli' && !st.uv ? '<span class="pill bad"><span class="dot"></span>uv yok</span>' : '';
+  el.innerHTML = ff + dfn + uvp;
+}
+function setServerOk(ok) { if (S.serverOk !== ok) { S.serverOk = ok; renderSys(); } }
+
+/* ---------------- dosya ekleme */
+function addFiles(list) {
+  const files = Array.from(list || []);
+  const rejected = []; let first = null;
+  for (const f of files) {
+    const ext = extOf(f.name);
+    if (!ACCEPT.has(ext)) { rejected.push(f.name); continue; }
+    const job = { lid: ++S.seq, file: f, name: f.name, size: f.size, video: VIDEO.has(ext), settings: snapshot(), state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+    S.jobs.push(job);
+    if (!first) first = job;
+  }
+  if (rejected.length) toast(rejected.length === 1 ? `Desteklenmeyen dosya: ${rejected[0]}` : `${rejected.length} dosya desteklenmiyor (yalnız ses ve video).`, 'error');
+  if (first) {
+    const cur = viewJob();
+    if (!cur || !ACTIVE.has(cur.state)) S.view = first.lid;
+    if (files.length - rejected.length > 1) toast(`${files.length - rejected.length} dosya sıraya eklendi`);
+  }
+  render(); pumpUploads();
+}
+
+/* ---------------- yükleme (akışla, sırayla) */
+let uploading = null;
+function pumpUploads() {
+  if (uploading) return;
+  const job = S.jobs.find(j => j.state === 'bekliyor');
+  if (!job) return;
+  uploading = job; job.state = 'yukleniyor'; job.upStart = Date.now(); render();
+  const s = job.settings;
+  const q = new URLSearchParams({ motor: s.motor || 'studyo', guc: s.guc, lufs: String(s.lufs), ai: s.ai ? '1' : '0', stereo: s.stereo ? '1' : '0', bicim: s.bicim, nefes: s.nefes || (s.motor === 'hizli' ? 'azalt' : 'sil') });
+  if (s.motor === 'dogal') { q.set('hava', s.hava === false ? '0' : '1'); q.set('onarim', s.onarim === false ? '0' : '1'); }
+  const xhr = new XMLHttpRequest(); job.xhr = xhr;
+  xhr.open('POST', '/api/isler?' + q.toString());
+  xhr.setRequestHeader('X-Studio', '1');
+  xhr.setRequestHeader('X-Dosya-Adi', encodeURIComponent(job.name));
+  xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+  xhr.upload.onprogress = e => { if (e.lengthComputable) { job.up = e.loaded / e.total; renderLive(); } };
+  const done = () => { job.xhr = null; uploading = null; render(); pumpUploads(); };
+  xhr.onload = () => {
+    let data = null; try { data = JSON.parse(xhr.responseText); } catch (e) { /* yok */ }
+    if (xhr.status === 201 && data) {
+      job.sid = data.id; job.srv = data; job.state = data.durum; job.up = 1; job.upEnd = Date.now(); setServerOk(true); startPolling();
+    } else {
+      job.state = 'hata';
+      job.err = (data && data.hata) || { baslik: 'Yükleme başarısız', aciklama: `Sunucu dosyayı kabul etmedi (HTTP ${xhr.status}).` };
+    }
+    done();
+  };
+  xhr.onerror = () => {
+    job.state = 'hata'; setServerOk(false);
+    job.err = { baslik: 'Sunucuya ulaşılamadı', aciklama: "Arayüz sunucusu kapanmış olabilir. Terminal'de studio_ui.py'yi yeniden başlatıp tekrar deneyin." };
+    done();
+  };
+  xhr.onabort = () => { job.state = 'iptal'; done(); onCancelled(job); };
+  xhr.send(job.file);
+}
+
+/* ---------------- durum sorgulama */
+let pollTimer = null, polling = false;
+function startPolling() { if (!pollTimer) pollTimer = setInterval(poll, 700); poll(); }
+async function poll() {
+  if (polling) return;
+  const act = S.jobs.filter(j => j.sid && (j.state === 'sirada' || j.state === 'isleniyor'));
+  if (!act.length) { clearInterval(pollTimer); pollTimer = null; return; }
+  polling = true;
+  let data;
+  try { const r = await fetch('/api/isler', { cache: 'no-store' }); data = await r.json(); setServerOk(true); }
+  catch (e) { setServerOk(false); polling = false; return; }
+  polling = false;
+  const map = new Map(data.isler.map(x => [x.id, x]));
+  for (const j of act) {
+    const x = map.get(j.sid);
+    if (!x) { j.state = 'hata'; j.err = { baslik: 'İş bulunamadı', aciklama: 'Sunucu yeniden başlatılmış olabilir. Dosyayı yeniden ekleyin.' }; continue; }
+    S.skew = Date.now() / 1000 - x.simdi;
+    const prev = j.state, prevStage = j.srv && j.srv.asama;
+    j.srv = x; j.state = x.durum;
+    if (x.durum === 'hata') j.err = x.hata;
+    if (j.lid === S.view && x.asama && x.asama !== prevStage && x.asama !== 'uyari') announce(stageName(x.asama, j));
+    if (prev !== j.state) {
+      if (j.state === 'bitti') {
+        if (j.lid === S.view) announce('İşlem tamamlandı: ' + j.name);
+        else toast(`Hazır: ${j.name}`);
+      } else if (j.state === 'iptal') onCancelled(j);
+      else if (j.state === 'hata' && j.lid !== S.view) toast(`Hata: ${j.name}`, 'error');
+    }
+  }
+  render();
+}
+const stageName = (k, job) => (stageList(job).concat([isKapi(job) ? STAGE_NEFES_S : STAGE_NEFES]).find(s => s[0] === k) || [k, k])[1];
+
+/* ---------------- iptal / kaldırma */
+async function cancelJob(job) {
+  if (job.state === 'bekliyor') { job.state = 'iptal'; onCancelled(job); render(); return; }
+  if (job.state === 'yukleniyor') { if (job.xhr) job.xhr.abort(); return; }
+  if (job.sid && (job.state === 'sirada' || job.state === 'isleniyor')) {
+    job.cancelling = true; render();
+    try { await api('POST', `/api/isler/${job.sid}/iptal`); } catch (e) { job.cancelling = false; toast('İptal isteği gönderilemedi', 'error'); render(); }
+    poll();
+  }
+}
+function onCancelled(job) {
+  if (job.gone) return;
+  toast(`İptal edildi: ${job.name}`);
+  removeJob(job);
+}
+function removeJob(job) {
+  job.gone = true;
+  if (ACTIVE.has(job.state) && job.state !== 'iptal') { cancelJob(job); }
+  if (job.sid) api('DELETE', `/api/isler/${job.sid}`).catch(() => {});
+  const i = S.jobs.indexOf(job);
+  if (i >= 0) S.jobs.splice(i, 1);
+  if (S.view === job.lid) {
+    const next = S.jobs.find(j => ACTIVE.has(j.state));
+    S.view = next ? next.lid : null;
+  }
+  if (P.key && job.sid === P.key) P.unload();
+  render();
+}
+function retryFast(job) {
+  const st = Object.assign({}, job.settings, { motor: 'hizli' });
+  st.nefes = st.nefes === 'sil' ? 'azalt' : (st.nefes || 'azalt');
+  const n = { lid: ++S.seq, file: job.file, name: job.name, size: job.size, video: job.video, settings: st, state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+  const i = S.jobs.indexOf(job);
+  S.jobs.splice(i >= 0 ? i : S.jobs.length, i >= 0 ? 1 : 0, n);
+  if (job.sid) api('DELETE', `/api/isler/${job.sid}`).catch(() => {});
+  S.view = n.lid; render(); pumpUploads();
+}
+function retryJob(job) {
+  const n = { lid: ++S.seq, file: job.file, name: job.name, size: job.size, video: job.video, settings: Object.assign({}, job.settings), state: 'bekliyor', up: 0, sid: null, srv: null, err: null };
+  const i = S.jobs.indexOf(job);
+  S.jobs.splice(i >= 0 ? i : S.jobs.length, i >= 0 ? 1 : 0, n);
+  if (job.sid) api('DELETE', `/api/isler/${job.sid}`).catch(() => {});
+  S.view = n.lid; render(); pumpUploads();
+}
+
+/* ---------------- çizim: görünüm seçimi */
+const viewJob = () => S.jobs.find(j => j.lid === S.view) || null;
+let shownView = null, shownJob = null;
+function render() {
+  const job = viewJob();
+  let v = 'empty';
+  if (job) v = job.state === 'bitti' ? 'result' : job.state === 'hata' ? 'error' : 'process';
+  const changed = v !== shownView || (job && job.lid) !== shownJob;
+  if (changed) {
+    const hadFocusInStage = $('#stage').contains(document.activeElement) && document.activeElement !== document.body;
+    $$('#stage .view').forEach(el => { el.hidden = el.dataset.v !== v; });
+    shownView = v; shownJob = job && job.lid;
+    if (v === 'result') setupResult(job);
+    if (v === 'error') setupError(job);
+    if (v !== 'result' && P.playing) P.pause();
+    if (hadFocusInStage) {
+      const target = { process: '#pName', result: '#rName', error: '#eTitle', empty: '#pickBtn' }[v];
+      const t = $(target); if (t) t.focus({ preventScroll: true });
+    }
+  }
+  if (v === 'empty') renderEmpty();
+  if (v === 'process') renderProcess(job);
+  renderQueue();
+}
+function renderLive() { const job = viewJob(); if (job && shownView === 'process') renderProcess(job); renderQueue(); }
+
+function renderEmpty() {
+  const missing = S.status && !S.status.ffmpeg;
+  $('#ffmpegMissing').hidden = !missing;
+  $('#pickBtn').disabled = !!missing;
+}
+
+/* ---------------- işleme görünümü */
+function jobMeta(job) {
+  const s = job.settings;
+  if (isKapi(job)) return [fsize(job.size), isDogal(job) ? (havaOf(job) ? 'Doğal + tiz' : 'Doğal') : 'Stüdyo', `${num(s.lufs, 0)} LUFS`, job.video ? 'Video' : s.bicim.toUpperCase(), 'Ara sesler: ' + nefesAd(true, s.nefes)].join(' · ');
+  const parts = [fsize(job.size), 'Hızlı', GUC[s.guc], `${num(s.lufs, 0)} LUFS`, job.video ? 'Video' : s.bicim.toUpperCase(), s.ai ? 'Yapay zekâ' : 'ffmpeg'];
+  if (s.nefes && s.nefes !== 'kapali') parts.push('Nefes: ' + NEFES[s.nefes]);
+  return parts.join(' · ');
+}
+function renderProcess(job) {
+  $('#pGlyph').innerHTML = job.video ? ICON_VIDEO : ICON_AUDIO;
+  $('#pName').textContent = job.name;
+  $('#pMeta').textContent = jobMeta(job);
+  const srv = job.srv || {};
+  const z = srv.zamanlar || {};
+  const now = Date.now() / 1000 - S.skew;
+  const stages = stagesFor(job);
+  const stageIdx = job.state === 'isleniyor' ? stages.findIndex(s => s[0] === srv.asama) : -1;
+  const uploaded = !['bekliyor', 'yukleniyor'].includes(job.state);
+
+  // segment çubuğu: 1 yükleme + aşamalar (nefes açıksa 5, değilse 4)
+  const bar = $('#pBar');
+  if (bar.children.length !== stages.length + 1) {
+    bar.innerHTML = '<i></i>'.repeat(stages.length + 1);
+    bar.classList.toggle('n6', stages.length === 5);
+  }
+  const segs = $$('#pBar i');
+  segs.forEach((el, i) => {
+    let cls = '';
+    if (i === 0) {
+      if (uploaded) cls = 'done';
+      else if (job.state === 'yukleniyor') { el.innerHTML = `<span class="fill" style="width:${(job.up * 100).toFixed(1)}%"></span>`; }
+    } else {
+      const k = i - 1;
+      if (stageIdx > k) cls = 'done';
+      else if (stageIdx === k) cls = 'run';
+    }
+    if (i === 0 && uploaded) el.innerHTML = '';
+    el.className = cls;
+  });
+
+  // adımlar
+  const rows = [['yukle', job.state === 'yukleniyor' ? 'Yükleniyor' : 'Yüklendi']].concat(stages);
+  const ol = $('#pSteps');
+  if (ol.children.length !== rows.length || ol.dataset.k !== rows.map(r => r[0]).join()) {
+    ol.dataset.k = rows.map(r => r[0]).join();
+    ol.innerHTML = rows.map(r => `<li data-s="${r[0]}"><span class="sdot">${ICON_CHECK}</span><span class="slabel"></span><span class="stime"></span></li>`).join('');
+  }
+  rows.forEach((r, i) => {
+    const li = ol.children[i];
+    let st = 'pending', time = '';
+    if (i === 0) {
+      if (uploaded) { st = 'done'; time = job.upEnd && job.upStart ? fdur((job.upEnd - job.upStart) / 1000) : ''; }
+      else if (job.state === 'yukleniyor') { st = 'active'; time = Math.round(job.up * 100) + ' %'; }
+      else { time = 'bekliyor'; }
+    } else {
+      const k = i - 1, zz = z[r[0]];
+      if (stageIdx > k) { st = 'done'; if (zz && zz[1]) time = fdur(zz[1] - zz[0]); }
+      else if (stageIdx === k) { st = 'active'; if (zz) time = ftime(now - zz[0]).replace(/,\d$/, ''); }
+    }
+    li.className = st === 'pending' ? '' : st;
+    li.querySelector('.slabel').textContent = r[1];
+    li.querySelector('.stime').textContent = time;
+    if (st === 'active') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+
+  // mesaj
+  let msg = '';
+  if (job.state === 'bekliyor') msg = 'Önceki dosyanın yüklenmesi bekleniyor.';
+  else if (job.state === 'yukleniyor') msg = `${fsize(job.size * job.up)} / ${fsize(job.size)} yüklendi`;
+  else if (job.state === 'sirada') {
+    const ahead = S.jobs.filter(j => j !== job && (j.state === 'isleniyor' || (j.state === 'sirada' && j.lid < job.lid))).length;
+    msg = ahead ? `Sırada · önünde ${ahead} dosya var.` : 'Sırada · birazdan başlıyor.';
+  } else if (job.state === 'isleniyor') {
+    if (isDogal(job)) {
+      const pc = srv.parca;
+      msg = { coz: 'Ses 48 kHz’e çözülüyor ve ölçülüyor.', temizle: !havaOf(job) ? (isDogal(job) && job.settings.onarim !== false ? 'Kaynak hazırlanıyor; robotikleşen kısa anlar aranıyor, sesin olduğu gibi kalıyor.' : 'Kaynak hazırlanıyor; sesin olduğu gibi kalıyor.') : pc && pc[1] ? `Kaynağın boş tizleri Sidon ile tamamlanıyor · parça ${Math.min(pc[0] + 1, pc[1])} / ${pc[1]}.` : 'Bant sınırı ölçülüyor, model hazırlanıyor.', nefes: 'Konuşma dışındaki sesler ayıklanıyor.', master: `Ses yüksekliği ${num(job.settings.lufs, 0)} LUFS’a getiriliyor, tepeler sınırlanıyor.`, yaz: 'Çıktı kodlanıyor ve son ölçüm yapılıyor.' }[srv.asama] || 'Başlıyor…';
+    } else if (isStudio(job)) {
+      const pc = srv.parca;
+      msg = { coz: 'Ses 48 kHz’e çözülüyor ve ölçülüyor.', temizle: pc && pc[1] ? `Konuşma Sidon ile yeniden kuruluyor · parça ${Math.min(pc[0] + 1, pc[1])} / ${pc[1]}.` : 'Konuşma algılanıyor, model hazırlanıyor.', nefes: 'Konuşma dışındaki sesler ayıklanıyor.', master: `Ses yüksekliği ${num(job.settings.lufs, 0)} LUFS’a getiriliyor, tepeler sınırlanıyor.`, yaz: 'Çıktı kodlanıyor ve son ölçüm yapılıyor.' }[srv.asama] || 'Başlıyor…';
+    } else {
+      msg = { coz: 'Ses 48 kHz’e çözülüyor ve ölçülüyor.', temizle: job.settings.ai ? 'DeepFilterNet3 arka plan gürültüsünü ayıklıyor.' : 'ffmpeg filtreleriyle gürültü azaltılıyor.', nefes: job.settings.ai ? 'Konuşma algılanıyor; aralardaki nefes ve ağız sesleri kısılıyor.' : 'Enerji tabanlı algılamayla aralardaki nefes ve ağız sesleri kısılıyor.', master: 'EQ, de-esser, kompresör ve iki geçişli ses yüksekliği ayarı.', yaz: 'Çıktı kodlanıyor ve son ölçüm yapılıyor.' }[srv.asama] || 'Başlıyor…';
+    }
+    if (job.cancelling) msg = 'İptal ediliyor…';
+  }
+  $('#pMsg').textContent = msg;
+
+  // gerçek ilerleme (stüdyo motoru): yüzde + kalan süre tahmini
+  const prog = $('#pProg');
+  const hasPct = job.state === 'isleniyor' && isSidon(job) && srv.yuzde != null;
+  prog.hidden = !hasPct;
+  if (hasPct) {
+    const pct = clamp(srv.yuzde, 0, 100);
+    $('#pFill').style.width = pct.toFixed(1) + '%';
+    $('#pLine').setAttribute('aria-valuenow', String(Math.round(pct)));
+    $('#pPct').textContent = '%' + Math.round(pct);
+    let eta = 'Kalan süre hesaplanıyor…';
+    if (srv.kalan_sn != null) {
+      const kalan = Math.max(0, srv.kalan_sn - (now - srv.simdi));
+      eta = kalan < 10 ? 'birkaç saniye kaldı' : 'yaklaşık ' + (kalan < 60 ? Math.round(kalan / 5) * 5 + ' sn' : fdur(Math.round(kalan / 10) * 10)) + ' kaldı';
+    }
+    $('#pEta').textContent = eta;
+  }
+
+  // ilk çalıştırma notu
+  const note = $('#pNote');
+  if (isKapi(job)) {
+    const inS = job.state === 'isleniyor' && srv.asama === 'temizle' && !(srv.parca && srv.parca[0] > 0) && isSidon(job);
+    const firstRun = S.status && !S.status.studyo_model;
+    const elapsed = z.temizle ? now - z.temizle[0] : 0;
+    note.hidden = !(inS && (firstRun || elapsed > 8));
+    $('#pNoteTitle').textContent = firstRun ? 'İlk çalıştırma' : 'Hazırlanıyor';
+    $('#pNoteText').textContent = firstRun
+      ? 'İlk kullanımda yaklaşık 2 GB model ve paket iniyor; bu bir kereye mahsus birkaç dakika sürebilir. Sonraki işlemler hızlıdır.'
+      : 'Model belleğe yükleniyor ve kayıt parçalara ayrılıyor; birazdan ilerleme yüzdesi başlayacak.';
+  } else {
+  const inClean = job.state === 'isleniyor' && srv.asama === 'temizle' && job.settings.ai;
+  const inNefes = job.state === 'isleniyor' && srv.asama === 'nefes' && job.settings.ai;
+  const nefesOn = job.settings.nefes && job.settings.nefes !== 'kapali';
+  const warned = (srv.uyarilar || []).some(u => !/algılayıcı/.test(u));
+  const nefesWarned = (srv.uyarilar || []).some(u => /algılayıcı/.test(u));
+  if (inNefes) {
+    const firstRun = S.status && !S.status.vad_hazir;
+    const elapsed = z.nefes ? now - z.nefes[0] : 0;
+    note.hidden = !(nefesWarned || firstRun || elapsed > 6);
+    $('#pNoteTitle').textContent = nefesWarned ? 'Konuşma algılayıcı başlatılamadı' : firstRun ? 'İlk çalıştırma' : 'Biraz sürebilir';
+    $('#pNoteText').textContent = nefesWarned
+      ? 'Nefesler enerji tabanlı yedek yöntemle kısılacak; işlem tamamlanacak.'
+      : firstRun
+        ? 'Konuşma algılayıcı (Silero VAD) paketleri indiriliyor; bu bir kereye mahsus birkaç dakika sürebilir. Sonraki işlemler hızlıdır.'
+        : 'Konuşma algılayıcı ilk açılışta paketlerini hazırlar; uzun kayıtlarda bu adım birkaç dakika sürebilir.';
+  } else if (inClean && warned) {
+    note.hidden = false;
+    $('#pNoteTitle').textContent = 'Yapay zekâ temizliği başlatılamadı';
+    $('#pNoteText').textContent = 'ffmpeg yedeğiyle devam ediliyor; işlem tamamlanacak.';
+  } else if (inClean) {
+    const firstRun = S.status && !S.status.dfn_model;
+    const vadFirst = nefesOn && S.status && !S.status.vad_hazir;
+    const elapsed = z.temizle ? now - z.temizle[0] : 0;
+    note.hidden = !(firstRun || elapsed > 6);
+    $('#pNoteTitle').textContent = firstRun ? 'İlk çalıştırma' : 'Biraz sürebilir';
+    $('#pNoteText').textContent = firstRun
+      ? 'DeepFilterNet modeli ve paketleri' + (vadFirst ? ', ardından nefes adımı için konuşma algılayıcı (Silero VAD)' : '') + ' indiriliyor; bu bir kereye mahsus birkaç dakika sürebilir. Sonraki işlemler hızlıdır.'
+      : 'DeepFilterNet ilk açılışta paketlerini hazırlar; ilk işlem sonrakilerden uzun sürer.';
+  } else note.hidden = true;
+  }
+
+  const cb = $('#pCancel');
+  cb.disabled = !!job.cancelling;
+  cb.textContent = job.cancelling ? 'İptal ediliyor…' : (job.state === 'yukleniyor' || job.state === 'bekliyor' ? 'Yüklemeyi iptal et' : 'İptal');
+}
+setInterval(() => { const j = viewJob(); if (j && shownView === 'process' && j.state === 'isleniyor') renderProcess(j); }, 250);
+
+/* ---------------- sonuç görünümü */
+function setupResult(job) {
+  const r = job.srv.sonuc;
+  $('#rName').textContent = job.name;
+  const ext = r.cikis_ad.split('.').pop().toUpperCase();
+  $('#rMeta').textContent = [r.cikis_ad, r.video ? `Video (${ext})` : ext, fdur(r.sure_sonra), r.kanal === 2 ? 'Stereo' : 'Mono'].join(' · ');
+  $('#rDownload').href = `/api/isler/${job.sid}/indir`;
+  $('#rDownload').setAttribute('download', r.cikis_ad);
+  const rel = r.cikis.lastIndexOf('/cikti/');
+  $('#rPath').textContent = rel >= 0 ? r.cikis.slice(rel + 1) : r.cikis;
+  $('#rPath').title = r.cikis;
+  const kod = new Set((r.uyarilar || []).map(u => u.kod));
+  $('#rWarn').hidden = !kod.size;
+  if (kod.size) {
+    const dfn = kod.has('dfn'), vad = kod.has('nefes_ai'), mono = kod.has('stereo_mono');
+    $('#rWarnTitle').textContent = mono && !dfn && !vad ? 'Çıktı tek kanallı' : dfn && vad ? 'Yapay zekâ adımları çalışmadı' : vad ? 'Konuşma algılayıcı çalışmadı' : 'Yapay zekâ temizliği çalışmadı';
+    $('#rWarnText').textContent = [
+      mono ? `${MOTOR_AD[r.motor] || 'Stüdyo'} motoru yalnız mono üretir; stereo istenmişti ama çıktı tek kanallı (mono). Stereo için Hızlı motoru seçin.` : '',
+      dfn ? 'DeepFilterNet başlatılamadı; ffmpeg filtreleriyle temizlendi.' : '',
+      vad ? 'Silero VAD başlatılamadı; nefesler enerji tabanlı yedek yöntemle kısıldı.' : '',
+      mono && !dfn && !vad ? '' : 'Sonuç yine de kaydedildi.'].filter(Boolean).join(' ');
+  }
+
+  // sade özet (öne çıkan satırlar); ayrıntılar "Teknik ayrıntılar" altında
+  const stu = r.motor !== 'hizli';
+  const nfS = r.nefes || { mod: 'kapali' };
+  $('#sL').textContent = num(r.sonra.lufs, 1);
+  $('#sLf').textContent = `Önce ${num(r.once.lufs, 1)} LUFS · hedef ${num(r.hedef_lufs, 0)}`;
+  if (nfS.mod && nfS.mod !== 'kapali') {
+    $('#sN').textContent = String(nfS.sayi || 0);
+    $('#sNu').textContent = '';
+    $('#sNf').textContent = nfS.sayi ? `Toplam ${num(nfS.sure)} sn · ${nefesAd(stu, nfS.mod)}` : 'Kısılacak belirgin ses bulunamadı';
+  } else {
+    $('#sN').textContent = 'Kapalı';
+    $('#sNu').textContent = '';
+    $('#sNf').textContent = 'Aralardaki sesler olduğu gibi bırakıldı';
+  }
+  $('#sMn').innerHTML = esc(MOTOR_AD[r.motor] || 'Stüdyo') + (r.motor === 'dogal' ? (r.hava ? '<span class="tag">Tizler tamamlandı</span>' : '<span class="tag muted">Kaynak ses</span>') : r.ai ? '<span class="tag">Yapay zekâ</span>' : '<span class="tag muted">Filtre</span>');
+  const on = r.motor === 'dogal' && r.onarim && r.onarim.istendi ? r.onarim : null;
+  $('#sMf').textContent = `${ftime(r.sure_sonra).replace(/,\d$/, '')} · ${r.kanal === 2 ? 'Stereo' : 'Mono'}` + (on ? ` · Onarılan bölge: ${on.sayi}` : '');
+  $('#tech').open = false;
+
+  // ölçümler
+  $('#mLb').textContent = num(r.once.lufs);
+  $('#mLa').textContent = num(r.sonra.lufs);
+  meter($('#mLm'), -40, 0, r.once.lufs, r.sonra.lufs, r.hedef_lufs, '−40', '0');
+  const dev = r.sonra.lufs - r.hedef_lufs;
+  $('#mLf').textContent = `Hedef ${num(r.hedef_lufs)} · sapma ${num(dev, 1, true)} LU · ${num(r.sonra.lufs - r.once.lufs, 1, true)} dB kazanç`;
+  $('#mPb').textContent = num(r.once.tp);
+  $('#mPa').textContent = num(r.sonra.tp);
+  meter($('#mPm'), -30, 0, r.once.tp, r.sonra.tp, -1.5, '−30', '0');
+  $('#mPf').textContent = r.sonra.tp <= -1 ? 'Sınır −1,5 dBTP · kırpılma yok' : 'Sınıra yakın · −1,5 dBTP hedeflendi';
+
+  const y = r.yontem || '';
+  const m = y.match(/^([^(,]+?)\s*(?:\(([^)]*)\))?\s*(?:,\s*(.*))?$/) || [];
+  const name = (m[1] || y).trim();
+  const detail = r.ai ? (m[3] || '') : (m[2] || '');
+  $('#mMn').innerHTML = esc(name) + (r.ai ? '<span class="tag">Yapay zekâ</span>' : '<span class="tag muted">Filtre</span>');
+  $('#mMd').textContent = detail ? detail.charAt(0).toUpperCase() + detail.slice(1) : '';
+  $('#mKv').innerHTML = [
+    ['Motor', MOTOR_AD[r.motor] || 'Stüdyo'], ...(stu ? [] : [['Güç', GUC[r.guc] || r.guc]]),
+    ...(r.motor === 'dogal' ? [['Tizler', r.hava ? `Sidon ile tamamlandı (${num((r.motor_ozet && r.motor_ozet.gecis_hz ? r.motor_ozet.gecis_hz[1] : 0) / 1000, 1)} kHz üstü)` : r.hava_istendi ? 'Kaynak zaten tam bantlı' : 'Tamamlanmadı']] : []), ['Süre', ftime(r.sure_sonra)], ['Kanal', r.kanal === 2 ? 'Stereo' : 'Mono'], ...(r.motor === 'dogal' ? [['Onarılan bölge', on ? (on.sayi ? on.bolgeler.map(([a, b]) => `${ftime(a)}–${ftime(b)}`).join(', ') : 'Yok') : 'Kapalı']] : []), ['Ses aralığı', `${num(r.once.lra)} → ${num(r.sonra.lra)} LU`],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+
+  // nefes ve ağız sesleri
+  const nf = r.nefes || { mod: 'kapali' };
+  const nOn = nf.mod && nf.mod !== 'kapali';
+  $('#mNefes').hidden = !nOn;
+  if (nOn) {
+    const ai = nf.yol === 'ai', tr = nf.turler || {};
+    $('#mNmod').textContent = nefesAd(stu, nf.mod);
+    $('#mNc').textContent = String(nf.sayi);
+    $('#mNu').textContent = nf.sayi ? 'bölge kısıldı' : 'bölge';
+    $('#mNtag').innerHTML = ai || stu ? '<span class="tag">Yapay zekâ</span>' : '<span class="tag muted">Yedek</span>';
+    $('#mNd').textContent = nf.sayi
+      ? `Toplam ${num(nf.sure)} sn · en fazla ${num(-nf.derinlik, 0)} dB`
+      : 'Kısılacak belirgin nefes ya da ağız sesi bulunamadı.';
+    const kv = stu ? [['Konuşma dışı seviye', `−${num(nf.derinlik, 0).replace('−', '')} dB`]]
+      : [['Nefes', tr.nefes || 0], ['Yutkunma', tr.yutkunma || 0], ['Ağız sesi', tr.agiz || 0]];
+    if (ai && !stu) kv.push(['Onarılan tıkırtı', nf.onarilan_tikirti || 0]);
+    kv.push(['Algılama', ai || stu ? 'Silero VAD' : 'Enerji tabanlı']);
+    $('#mNkv').innerHTML = kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  }
+  P.regions = nOn ? (nf.bolgeler || []) : [];
+  $('#nefesLegend').hidden = !P.regions.length;
+  P.fixes = on ? (on.bolgeler || []) : [];
+  $('#onarimLegend').hidden = !P.fixes.length;
+
+  if (P.key !== job.sid) P.load(job);
+  else { Wave.resize(); updateTransport(); }
+}
+function meter(el, min, max, before, after, target, lmin, lmax) {
+  const p = v => clamp((v - min) / (max - min), 0, 1) * 100;
+  const a = p(before), b = p(after), lo = Math.min(a, b), hi = Math.max(a, b);
+  el.innerHTML = `<div class="mtrack"></div><div class="span" style="left:${lo}%;width:${hi - lo}%"></div>` +
+    `<div class="tg" style="left:${p(target)}%" title="Hedef"></div>` +
+    `<div class="mk b" style="left:${a}%" title="Önce"></div><div class="mk a" style="left:${b}%" title="Sonra"></div>` +
+    `<span class="sc">${lmin}</span><span class="sc r">${lmax}</span>`;
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', `Önce ${num(before)}, sonra ${num(after)}, hedef ${num(target)}`);
+}
+
+/* ---------------- hata görünümü */
+function setupError(job) {
+  const e = job.err || { baslik: 'Bir hata oluştu', aciklama: '' };
+  $('#eTitle').textContent = e.baslik || 'Bir hata oluştu';
+  $('#eDesc').textContent = e.aciklama || '';
+  $('#eFile').textContent = job.name;
+  $('#eDetails').hidden = !e.ayrinti;
+  $('#eDetails').open = false;
+  $('#eDetailText').textContent = e.ayrinti || '';
+  $('#eRetry').hidden = !job.file || e.kod === 'ffmpeg';
+  $('#eFast').hidden = !(job.file && e.hizli_dene);
+  $('#eRetry').className = 'btn ' + (e.hizli_dene ? '' : 'btn-primary');
+}
+
+/* ---------------- sıra listesi */
+function queueMeta(j) {
+  const srv = j.srv || {};
+  switch (j.state) {
+    case 'bekliyor': return 'Yükleme bekliyor';
+    case 'yukleniyor': return `Yükleniyor · ${Math.round(j.up * 100)} %`;
+    case 'sirada': return 'Sırada';
+    case 'isleniyor': return j.cancelling ? 'İptal ediliyor…' : ((srv.yuzde != null && isSidon(j) ? '%' + Math.round(srv.yuzde) + ' · ' : '') + (stageName(srv.asama, j) || 'Başlıyor'));
+    case 'bitti': { const r = srv.sonuc; return r ? `${num(r.once.lufs)} → ${num(r.sonra.lufs)} LUFS · ${r.cikis_ad.split('.').pop().toUpperCase()}` : 'Bitti'; }
+    case 'hata': return (j.err && j.err.baslik) || 'Hata';
+    default: return '';
+  }
+}
+function queueProgress(j) {
+  if (j.state === 'yukleniyor') return j.up;
+  if (j.state === 'isleniyor' && isSidon(j) && j.srv && j.srv.yuzde != null) return j.srv.yuzde / 100;
+  if (j.state === 'isleniyor') { const st = stagesFor(j); const i = st.findIndex(s => s[0] === (j.srv && j.srv.asama)); return (Math.max(0, i) + 0.5) / st.length; }
+  return null;
+}
+function renderQueue() {
+  const panel = $('#queuePanel');
+  panel.hidden = S.jobs.length === 0;
+  if (!S.jobs.length) return;
+  const n = S.jobs.length, doneN = S.jobs.filter(j => j.state === 'bitti').length;
+  $('#qCount').textContent = `${doneN} / ${n}`;
+  const ul = $('#qList');
+  const key = S.jobs.map(j => j.lid).join(',');
+  if (ul.dataset.key !== key) {
+    ul.dataset.key = key;
+    ul.innerHTML = S.jobs.map(j => `<li class="qitem" data-lid="${j.lid}">
+      <button class="qmain" type="button"><span class="qdot" aria-hidden="true"></span><span class="qname"></span><span class="qmeta"></span><span class="qbar" hidden><i></i></span></button>
+      <button class="icon-btn qx" type="button">${ICON_X}</button></li>`).join('');
+  }
+  S.jobs.forEach(j => {
+    const li = ul.querySelector(`[data-lid="${j.lid}"]`);
+    if (!li) return;
+    li.dataset.s = j.state;
+    li.classList.toggle('is-view', j.lid === S.view);
+    const main = li.querySelector('.qmain');
+    main.setAttribute('aria-current', j.lid === S.view ? 'true' : 'false');
+    li.querySelector('.qname').textContent = j.name;
+    const meta = queueMeta(j);
+    li.querySelector('.qmeta').textContent = meta;
+    main.setAttribute('aria-label', `${j.name}, ${meta}`);
+    const p = queueProgress(j), bar = li.querySelector('.qbar');
+    bar.hidden = p == null;
+    if (p != null) bar.firstChild.style.width = (p * 100).toFixed(1) + '%';
+    const x = li.querySelector('.qx');
+    const label = ACTIVE.has(j.state) ? 'İptal et' : 'Listeden kaldır';
+    x.setAttribute('aria-label', `${label}: ${j.name}`); x.title = label;
+  });
+}
+
+/* ---------------- A/B oynatıcı (Web Audio) */
+const P = {
+  ctx: null, gA: null, gB: null, key: null, a: null, b: null, peaks: null, dur: 0, regions: [], fixes: [],
+  playing: false, offset: 0, t0: 0, src: [], active: store.get('ab', 'b'), match: store.get('esitle', false), mdb: { a: 0, b: 0 },
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.gA = this.ctx.createGain(); this.gB = this.ctx.createGain();
+      this.gA.gain.value = 0; this.gB.gain.value = 0;
+      this.gA.connect(this.ctx.destination); this.gB.connect(this.ctx.destination);
+    }
+    return this.ctx;
+  },
+  unload() { this.stopSources(); this.playing = false; this.key = null; this.a = this.b = this.peaks = null; this.dur = 0; this.offset = 0; },
+  async load(job) {
+    this.unload();
+    const key = this.key = job.sid;
+    $('#waveSkel').hidden = false; $('#waveState').hidden = true; $('#playBtn').disabled = true;
+    updateTransport(); Wave.resize();
+    if (!job.srv.sonuc.onizleme) { this.fail('Önizleme artık yok; dosyayı yeniden işleyin.'); return; }
+    try {
+      const ctx = this.ensure();
+      const bufs = await Promise.all(['once', 'sonra'].map(n => fetch(`/api/isler/${key}/onizleme/${n}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })));
+      if (this.key !== key) return;
+      const [a, b] = await Promise.all(bufs.map(x => new Promise((res, rej) => ctx.decodeAudioData(x, res, rej))));
+      if (this.key !== key) return;
+      this.a = a; this.b = b; this.dur = Math.min(a.duration, b.duration);
+      this.peaks = { a: peaks(a), b: peaks(b) };
+      const r = job.srv.sonuc;
+      const d = r.sonra.lufs - r.once.lufs;
+      let ga = d; if (r.once.tp + ga > -1) ga = -1 - r.once.tp;
+      this.mdb = { a: ga, b: ga - d };
+      $('#waveSkel').hidden = true; $('#playBtn').disabled = false;
+      Wave.resize(); updateTransport(); updateAB();
+    } catch (e) {
+      if (this.key === key) this.fail('Önizleme yüklenemedi. Sayfayı yenileyip yeniden deneyin.');
+    }
+  },
+  fail(msg) { $('#waveSkel').hidden = true; const s = $('#waveState'); s.hidden = false; s.textContent = msg; },
+  gains() {
+    const db = ab => (this.match ? this.mdb[ab] : 0);
+    return { a: this.active === 'a' ? Math.pow(10, db('a') / 20) : 0, b: this.active === 'b' ? Math.pow(10, db('b') / 20) : 0 };
+  },
+  applyGains(tc) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime, g = this.gains();
+    for (const [node, v] of [[this.gA, g.a], [this.gB, g.b]]) {
+      node.gain.cancelScheduledValues(now);
+      node.gain.setValueAtTime(node.gain.value, now);
+      node.gain.setTargetAtTime(v, now, tc);
+    }
+  },
+  pos() { return this.playing ? Math.min(this.dur, this.offset + Math.max(0, this.ctx.currentTime - this.t0)) : this.offset; },
+  play() {
+    if (!this.a || this.playing) return;
+    const ctx = this.ensure();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (this.offset >= this.dur - 0.05) this.offset = 0;
+    const t = ctx.currentTime + 0.02;
+    this.gA.gain.cancelScheduledValues(0); this.gB.gain.cancelScheduledValues(0);
+    this.gA.gain.setValueAtTime(0, ctx.currentTime); this.gB.gain.setValueAtTime(0, ctx.currentTime);
+    const g = this.gains();
+    this.gA.gain.setTargetAtTime(g.a, t, 0.006); this.gB.gain.setTargetAtTime(g.b, t, 0.006);
+    this.src = [[this.a, this.gA], [this.b, this.gB]].map(([buf, node]) => {
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(node); s.start(t, this.offset); return s;
+    });
+    this.t0 = t; this.playing = true; updatePlay(); loop();
+  },
+  stopSources() { for (const s of this.src) { try { s.stop(); } catch (e) { /* yok */ } try { s.disconnect(); } catch (e) { /* yok */ } } this.src = []; },
+  pause() { if (!this.playing) return; this.offset = this.pos(); this.stopSources(); this.playing = false; updatePlay(); Wave.frame(); updateTransport(); },
+  toggle() { this.playing ? this.pause() : this.play(); },
+  seek(t) {
+    if (!this.a) return;
+    t = clamp(t, 0, this.dur);
+    if (this.playing) { this.stopSources(); this.playing = false; this.offset = t; this.play(); }
+    else { this.offset = t; Wave.frame(); updateTransport(); }
+  },
+  setActive(ab) { if (this.active === ab) return; this.active = ab; store.set('ab', ab); this.applyGains(0.01); updateAB(); Wave.draw(); },
+  setMatch(on) { this.match = on; store.set('esitle', on); this.applyGains(0.02); updateAB(); Wave.draw(); },
+};
+function peaks(buf) {
+  const len = buf.length, N = Math.min(6000, len), pk = new Float32Array(N), rm = new Float32Array(N);
+  const chans = []; for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+  for (let i = 0; i < N; i++) {
+    const s0 = Math.floor(i * len / N), s1 = Math.max(s0 + 1, Math.floor((i + 1) * len / N));
+    let p = 0, sq = 0;
+    for (const ch of chans) for (let s = s0; s < s1; s++) { const v = ch[s], av = v < 0 ? -v : v; if (av > p) p = av; sq += v * v; }
+    pk[i] = p; rm[i] = Math.sqrt(sq / ((s1 - s0) * chans.length));
+  }
+  return { n: N, pk, rm };
+}
+let raf = 0, lastAria = 0;
+function loop() {
+  cancelAnimationFrame(raf);
+  const step = () => {
+    if (!P.playing) return;
+    if (P.pos() >= P.dur - 0.001) { P.pause(); P.offset = P.dur; Wave.frame(); updateTransport(); return; }
+    Wave.frame(); updateTransport();
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+function updatePlay() {
+  const b = $('#playBtn');
+  b.classList.toggle('is-playing', P.playing);
+  b.setAttribute('aria-label', P.playing ? 'Duraklat' : 'Oynat');
+}
+function updateTransport() {
+  const t = P.pos();
+  $('#tCur').textContent = ftime(t);
+  $('#tDur').textContent = ftime(P.dur);
+  const now = performance.now();
+  if (!P.playing || now - lastAria > 500) {
+    lastAria = now;
+    const l = $('#lanes');
+    l.setAttribute('aria-valuemax', P.dur.toFixed(1));
+    l.setAttribute('aria-valuenow', t.toFixed(1));
+    l.setAttribute('aria-valuetext', `${ftime(t)} / ${ftime(P.dur)}, ${P.active === 'a' ? 'önce' : 'sonra'} dinleniyor`);
+  }
+}
+function updateAB() {
+  $$('[data-ab]').forEach(el => {
+    const on = el.dataset.ab === P.active;
+    if (el.getAttribute('role') === 'radio') { el.setAttribute('aria-checked', String(on)); el.tabIndex = on ? 0 : -1; }
+    else el.setAttribute('aria-pressed', String(on));
+  });
+  $('#matchToggle').checked = P.match;
+  const info = $('#matchInfo');
+  if (P.match && P.a) {
+    const parts = [`Önce ${num(P.mdb.a, 1, true)} dB`];
+    if (P.mdb.b < -0.05) parts.push(`Sonra ${num(P.mdb.b, 1, true)} dB`);
+    info.textContent = parts.join(' · ');
+  } else info.textContent = P.a ? 'Önce, orijinal seviyesinde çalar' : '';
+  updateTransport();
+}
+
+/* ---------------- dalga formu tuvali */
+const Wave = {
+  cv: $('#wave'), wrap: $('#lanes'), dpr: 1, w: 0, h: 0, laneH: 88, gap: 6, ruler: 20, played: null, rest: null, hoverX: null, colors: null,
+  readColors() {
+    const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+    this.colors = { a: g('--wave-a'), b: g('--accent'), lane: g('--lane'), line: g('--lane-line'), text: g('--text'), t3: g('--text-3'), t2: g('--text-2'), mark: g('--mark'), markLine: g('--mark-line'), fix: g('--fix'), fixLine: g('--fix-line') };
+  },
+  resize() {
+    const w = Math.round(this.wrap.clientWidth);
+    if (!w) return;
+    this.laneH = window.innerWidth < 600 ? 70 : 88;
+    const h = this.laneH * 2 + this.gap + this.ruler;
+    this.dpr = Math.min(3, window.devicePixelRatio || 1);
+    this.w = w; this.h = h;
+    this.cv.style.height = h + 'px';
+    this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(h * this.dpr);
+    $$('.lane-tag', this.wrap).forEach(t => { t.style.top = (t.dataset.ab === 'a' ? 8 : this.laneH + this.gap + 8) + 'px'; });
+    this.draw();
+  },
+  draw() {
+    if (!this.w) return;
+    if (!this.colors) this.readColors();
+    const W = this.cv.width, H = this.cv.height;
+    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    this.played = mk(); this.rest = mk();
+    for (const [cv, isPlayed] of [[this.played, true], [this.rest, false]]) {
+      const g = cv.getContext('2d');
+      this.lanes(g);
+      this.marks(g);
+      this.fixMarks(g);
+      if (P.peaks) {
+        for (const ab of ['a', 'b']) {
+          const y = (ab === 'a' ? 0 : this.laneH + this.gap) * this.dpr;
+          const active = P.active === ab;
+          const gainDb = P.match ? P.mdb[ab] : 0;
+          const base = active ? 1 : 0.38;
+          this.lane(g, P.peaks[ab], y, this.laneH * this.dpr, this.colors[ab], (isPlayed ? 0.55 : 0.28) * base, (isPlayed ? 1 : 0.55) * base, gainDb);
+        }
+      }
+      this.rulerDraw(g);
+    }
+    this.frame();
+  },
+  lanes(g) {
+    const d = this.dpr, W = this.cv.width;
+    for (const i of [0, 1]) {
+      const y = (i ? this.laneH + this.gap : 0) * d, h = this.laneH * d;
+      g.fillStyle = this.colors.lane; roundRect(g, 0, y, W, h, 8 * d); g.fill();
+      g.fillStyle = this.colors.line; g.fillRect(0, Math.round(y + h / 2), W, Math.max(1, Math.round(d * 0.75)));
+    }
+  },
+  // "Sonra" şeridinde kısılan nefes/ağız sesi bölgeleri: soluk bant + alt kenarda ince çizgi
+  marks(g) {
+    if (!P.regions || !P.regions.length || !P.dur) return;
+    const d = this.dpr, W = this.cv.width, y = (this.laneH + this.gap) * d, h = this.laneH * d;
+    g.save();
+    roundRect(g, 0, y, W, h, 8 * d); g.clip();
+    for (const [t0, t1] of P.regions) {
+      if (t0 >= P.dur) continue;
+      const x0 = Math.floor(t0 / P.dur * W), x1 = Math.max(x0 + Math.max(1, d), Math.ceil(Math.min(t1, P.dur) / P.dur * W));
+      g.fillStyle = this.colors.mark; g.fillRect(x0, y, x1 - x0, h);
+      g.fillStyle = this.colors.markLine; g.fillRect(x0, y + h - 2 * d, x1 - x0, 2 * d);
+    }
+    g.restore();
+  },
+  // "Sonra" şeridinde onarılan robotik anlar: soğuk renkli soluk bant + üst kenarda çizgi (en az 3 px; anlar çok kısa)
+  fixMarks(g) {
+    if (!P.fixes || !P.fixes.length || !P.dur) return;
+    const d = this.dpr, W = this.cv.width, y = (this.laneH + this.gap) * d, h = this.laneH * d, mn = 3 * d;
+    g.save();
+    roundRect(g, 0, y, W, h, 8 * d); g.clip();
+    for (const [t0, t1] of P.fixes) {
+      if (t0 >= P.dur) continue;
+      const c = (t0 + Math.min(t1, P.dur)) / 2 / P.dur * W, wd = Math.max(mn, (Math.min(t1, P.dur) - t0) / P.dur * W);
+      const x0 = Math.round(c - wd / 2), x1 = Math.round(c + wd / 2);
+      g.fillStyle = this.colors.fix; g.fillRect(x0, y, x1 - x0, h);
+      g.fillStyle = this.colors.fixLine; g.fillRect(x0, y, x1 - x0, 2 * d);
+    }
+    g.restore();
+  },
+  lane(g, pk, y, h, color, aPeak, aRms, gainDb) {
+    const W = this.cv.width, N = pk.n, mid = y + h / 2, half = h / 2 - 4 * this.dpr, gain = Math.pow(10, gainDb / 20);
+    const R = 60, dbh = v => { if (v <= 1e-7) return 0; const x = (20 * Math.log10(v) + R) / R; return x <= 0 ? 0 : x >= 1 ? 1 : x; };
+    const minH = Math.max(0.5, this.dpr * 0.5);
+    const P1 = new Float32Array(W), R1 = new Float32Array(W);
+    for (let x = 0; x < W; x++) {
+      const i0 = Math.floor(x * N / W), i1 = Math.max(i0 + 1, Math.floor((x + 1) * N / W));
+      let p = 0, s = 0;
+      for (let i = i0; i < i1 && i < N; i++) { if (pk.pk[i] > p) p = pk.pk[i]; s += pk.rm[i] * pk.rm[i]; }
+      P1[x] = Math.max(minH, dbh(p * gain) * half);
+      R1[x] = Math.max(minH, dbh(Math.sqrt(s / (i1 - i0)) * gain) * half);
+    }
+    g.globalAlpha = aPeak; g.fillStyle = color;
+    for (let x = 0; x < W; x++) g.fillRect(x, mid - P1[x], 1, P1[x] * 2);
+    g.globalAlpha = aRms;
+    for (let x = 0; x < W; x++) g.fillRect(x, mid - R1[x], 1, R1[x] * 2);
+    g.globalAlpha = 1;
+  },
+  rulerDraw(g) {
+    const d = this.dpr, top = (this.laneH * 2 + this.gap) * d;
+    if (!P.dur) return;
+    const pxPerSec = this.w / P.dur;
+    const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(s => s * pxPerSec >= 70) || 3600;
+    g.font = `${11 * d}px ui-monospace, "SF Mono", Menlo, monospace`;
+    g.textBaseline = 'top';
+    for (let t = 0; t <= P.dur + 1e-6; t += step) {
+      const x = Math.round(t * pxPerSec * d);
+      g.fillStyle = this.colors.line; g.fillRect(x, top + 2 * d, Math.max(1, d), 5 * d);
+      const lab = step < 1 ? ftime(t) : ftime(t).replace(/,\d$/, '');
+      const tw = g.measureText(lab).width;
+      if (x + 4 * d + tw > this.cv.width) continue;
+      g.fillStyle = this.colors.t3; g.fillText(lab, x + 4 * d, top + 4 * d);
+    }
+  },
+  frame() {
+    const g = this.cv.getContext('2d'), W = this.cv.width, H = this.cv.height, d = this.dpr;
+    g.clearRect(0, 0, W, H);
+    if (!this.rest) return;
+    const lanesH = (this.laneH * 2 + this.gap) * d;
+    const px = P.dur ? Math.round(P.pos() / P.dur * W) : 0;
+    g.drawImage(this.rest, 0, 0);
+    if (px > 0) g.drawImage(this.played, 0, 0, px, H, 0, 0, px, H);
+    if (this.hoverX != null) {
+      g.fillStyle = this.colors.t3; g.globalAlpha = 0.7;
+      g.fillRect(Math.round(this.hoverX * d), 0, Math.max(1, d), lanesH); g.globalAlpha = 1;
+    }
+    if (P.dur) {
+      g.fillStyle = this.colors.text;
+      const x = Math.min(W - 2 * d, px);
+      g.fillRect(x - Math.round(d * 0.75), 0, Math.max(1, Math.round(d * 1.5)), lanesH);
+      g.beginPath(); g.moveTo(x - 5 * d, 0); g.lineTo(x + 5 * d, 0); g.lineTo(x, 6 * d); g.closePath(); g.fill();
+    }
+  },
+};
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+/* ---------------- oynatıcı etkileşimleri */
+function bindPlayer() {
+  const lanes = $('#lanes');
+  const tAt = e => { const r = lanes.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * P.dur; };
+  let drag = false, wasPlaying = false;
+  lanes.addEventListener('pointerdown', e => {
+    if (e.target.closest('.lane-tag') || !P.a || e.button > 0) return;
+    drag = true; wasPlaying = P.playing; if (wasPlaying) P.pause();
+    lanes.setPointerCapture(e.pointerId);
+    P.seek(tAt(e));
+  });
+  lanes.addEventListener('pointermove', e => {
+    if (!P.a) return;
+    const r = lanes.getBoundingClientRect();
+    if (drag) { P.seek(tAt(e)); }
+    Wave.hoverX = clamp(e.clientX - r.left, 0, r.width);
+    const ht = $('#hoverTime');
+    ht.hidden = false; ht.textContent = ftime(tAt(e));
+    ht.style.left = clamp(Wave.hoverX, 30, r.width - 30) + 'px';
+    if (!P.playing) Wave.frame();
+  });
+  const endDrag = () => { if (drag) { drag = false; if (wasPlaying) P.play(); } };
+  lanes.addEventListener('pointerup', endDrag);
+  lanes.addEventListener('pointercancel', endDrag);
+  lanes.addEventListener('pointerleave', () => { Wave.hoverX = null; $('#hoverTime').hidden = true; if (!P.playing) Wave.frame(); });
+  lanes.addEventListener('keydown', e => {
+    if (!P.a) return;
+    const map = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5, PageDown: -30, PageUp: 30 };
+    if (e.key in map) { e.preventDefault(); P.seek(P.pos() + map[e.key]); }
+    else if (e.key === 'Home') { e.preventDefault(); P.seek(0); }
+    else if (e.key === 'End') { e.preventDefault(); P.seek(P.dur); }
+  });
+  $('#playBtn').addEventListener('click', () => P.toggle());
+  $$('[data-ab]').forEach(b => b.addEventListener('click', () => P.setActive(b.dataset.ab)));
+  $('.ab').addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault(); P.setActive(P.active === 'a' ? 'b' : 'a');
+      $(`.ab [data-ab="${P.active}"]`).focus();
+    }
+  });
+  $('#matchToggle').addEventListener('change', e => P.setMatch(e.target.checked));
+  // Genel kısayollar
+  const typing = el => el && (el.isContentEditable || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button'].includes(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+  const playerScope = el => !el || el === document.body || !!el.closest('#player');
+  document.addEventListener('keydown', e => {
+    if (shownView !== 'result' || !P.a || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space' || k === ' ') {
+      if (!playerScope(e.target)) return;
+      e.preventDefault(); if (!e.repeat) P.toggle();
+    } else if (k === 'a' || k === 'b') {
+      e.preventDefault(); P.setActive(k);
+    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && (e.target === document.body || e.target.closest('#player') && !e.target.closest('.ab'))) {
+      if (e.target === $('#lanes')) return;
+      e.preventDefault(); P.seek(P.pos() + (e.key === 'ArrowLeft' ? -5 : 5));
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if (shownView === 'result' && (e.code === 'Space') && !typing(e.target) && playerScope(e.target)) e.preventDefault();
+  });
+  let rz = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (shownView === 'result') Wave.resize(); }); }).observe(lanes);
+}
+
+/* ---------------- sürükle-bırak ve düğmeler */
+function bindDrop() {
+  const ov = $('#dropOverlay'), drop = $('#drop');
+  let depth = 0;
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; ov.hidden = false; if (shownView === 'empty') drop.classList.add('is-over'); });
+  window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) { ov.hidden = true; drop.classList.remove('is-over'); } });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; ov.hidden = true; drop.classList.remove('is-over');
+    if (S.status && !S.status.ffmpeg) { toast('ffmpeg kurulu değil; dosya işlenemez.', 'error'); return; }
+    addFiles(e.dataTransfer.files);
+  });
+  const fi = $('#fileInput');
+  $('#pickBtn').addEventListener('click', () => fi.click());
+  drop.addEventListener('click', e => { if (e.target === drop || e.target.closest('.art')) { if (!$('#pickBtn').disabled) fi.click(); } });
+  fi.addEventListener('change', () => { addFiles(fi.files); fi.value = ''; });
+
+  $('#pCancel').addEventListener('click', () => { const j = viewJob(); if (j) cancelJob(j); });
+  $('#rNew').addEventListener('click', () => { if (P.playing) P.pause(); S.view = null; render(); $('#pickBtn').focus(); });
+  $('#eNew').addEventListener('click', () => { const j = viewJob(); if (j) removeJob(j); S.view = null; render(); $('#pickBtn').focus(); });
+  $('#eRetry').addEventListener('click', () => { const j = viewJob(); if (j) retryJob(j); });
+  $('#eFast').addEventListener('click', () => { const j = viewJob(); if (j) retryFast(j); });
+  $('#rReveal').addEventListener('click', async () => {
+    const j = viewJob(); if (!j || !j.sid) return;
+    try { await api('POST', `/api/isler/${j.sid}/goster`); }
+    catch (e) { toast((e.data && e.data.hata && e.data.hata.baslik) || 'Finder açılamadı', 'error'); }
+  });
+  $('#qList').addEventListener('click', e => {
+    const li = e.target.closest('.qitem'); if (!li) return;
+    const job = S.jobs.find(j => j.lid === Number(li.dataset.lid)); if (!job) return;
+    if (e.target.closest('.qx')) {
+      if (ACTIVE.has(job.state)) cancelJob(job); else removeJob(job);
+    } else { S.view = job.lid; render(); }
+  });
+  window.addEventListener('beforeunload', e => {
+    if (S.jobs.some(j => ACTIVE.has(j.state))) { e.preventDefault(); e.returnValue = ''; }
+  });
+}
+
+/* ---------------- boş durum çizimi */
+function drawArt() {
+  const svg = $('#art'), n = 64, step = 5, bw = 3, H = 64;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const x = i * step + 2;
+    const env = Math.pow(Math.max(0, Math.sin(i * 0.23 + 0.6)), 1.4) * (0.55 + 0.45 * rnd());
+    const speech = 4 + env * 46;
+    const left = i < n * 0.47;
+    const h = left ? Math.max(speech, 12 + rnd() * 10) : (i < n * 0.53 ? 3 : speech);
+    out += `<rect class="${left ? 'n' : 'c'}" x="${x}" y="${((H - h) / 2).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="1.5"/>`;
+  }
+  svg.innerHTML = out;
+}
+
+/* Sayfa yenilenince sunucudaki işleri geri yükle */
+async function restoreJobs() {
+  try {
+    const r = await fetch('/api/isler', { cache: 'no-store' });
+    const data = await r.json();
+    for (const x of data.isler) {
+      if (x.durum === 'iptal' || x.durum === 'yukleniyor' || S.jobs.some(j => j.sid === x.id)) continue;
+      S.jobs.push({ lid: ++S.seq, file: null, name: x.ad, size: x.boyut, video: VIDEO.has(extOf(x.ad)), settings: x.ayarlar, state: x.durum, up: 1, sid: x.id, srv: x, err: x.hata });
+    }
+    if (S.jobs.some(j => j.state === 'sirada' || j.state === 'isleniyor')) startPolling();
+    render();
+  } catch (e) { /* sunucu yoksa durum çipi gösterir */ }
+}
+
+/* ---------------- başlat */
+bindSettings(); bindDrop(); bindPlayer(); drawArt(); updateAB(); render(); loadStatus(); restoreJobs();
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+const onTheme = () => { Wave.readColors(); if (shownView === 'result') Wave.draw(); };
+if (mq.addEventListener) mq.addEventListener('change', onTheme); else if (mq.addListener) mq.addListener(onTheme);
+window.__studio = { S, P };
+window.__studioAyar = () => snapshot();
+window.__studioYenile = async (sid) => {
+  await restoreJobs();
+  const j = S.jobs.find(x => x.sid === sid);
+  const cur = viewJob();
+  if (j && (!cur || !ACTIVE.has(cur.state))) { S.view = j.lid; render(); }
+};
+})();
+</script>
+</body>
+</html>
